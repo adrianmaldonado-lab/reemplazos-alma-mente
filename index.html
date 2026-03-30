@@ -1,0 +1,3125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alma & Mente · Gestión de Reemplazos</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FAF7F2;
+    --warm-white: #FFFCF8;
+    --terracotta: #C4714A;
+    --terracotta-light: #E8A882;
+    --terracotta-dark: #A05A37;
+    --gold: #D4A843;
+    --gold-light: #F0D080;
+    --sage: #7A9E87;
+    --sage-light: #A8C4B0;
+    --charcoal: #2C2C2C;
+    --gray-dark: #555;
+    --gray-mid: #888;
+    --gray-light: #DDD;
+    --gray-pale: #F0ECE6;
+    --red: #C0392B;
+    --green: #27AE60;
+    --blue: #2980B9;
+    --shadow: 0 4px 24px rgba(44,44,44,0.10);
+    --shadow-sm: 0 2px 8px rgba(44,44,44,0.08);
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--charcoal);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* LOGIN */
+  #login-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #2C2C2C 0%, #4A3728 50%, #6B4C35 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  #login-screen::before {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(196,113,74,0.15) 0%, transparent 70%);
+    top: -100px; right: -100px;
+    pointer-events: none;
+  }
+  #login-screen::after {
+    content: '';
+    position: absolute;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(212,168,67,0.10) 0%, transparent 70%);
+    bottom: -80px; left: -80px;
+    pointer-events: none;
+  }
+
+  .login-card {
+    background: var(--warm-white);
+    border-radius: 24px;
+    padding: 48px 40px;
+    width: 380px;
+    max-width: 95vw;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.4);
+    position: relative;
+    z-index: 1;
+    text-align: center;
+  }
+  .login-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--terracotta);
+    letter-spacing: -0.5px;
+    margin-bottom: 4px;
+  }
+  .login-sub {
+    font-size: 11px;
+    color: var(--gray-mid);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 36px;
+  }
+  .login-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--charcoal);
+    margin-bottom: 8px;
+  }
+  .login-card p {
+    font-size: 13px;
+    color: var(--gray-mid);
+    margin-bottom: 28px;
+  }
+  .login-field {
+    text-align: left;
+    margin-bottom: 16px;
+  }
+  .login-field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--gray-dark);
+    margin-bottom: 6px;
+  }
+  .login-field input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid var(--gray-light);
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--charcoal);
+    background: var(--cream);
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .login-field input:focus { border-color: var(--terracotta); }
+  .btn-login {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--terracotta), var(--terracotta-dark));
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    margin-top: 8px;
+  }
+  .btn-login:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(196,113,74,0.4); }
+  .login-error {
+    color: var(--red);
+    font-size: 12px;
+    margin-top: 10px;
+    display: none;
+  }
+
+  /* APP */
+  #app { display: none; }
+
+  /* HEADER */
+  .app-header {
+    background: var(--charcoal);
+    color: white;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+  }
+  .header-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--terracotta-light);
+    letter-spacing: -0.3px;
+  }
+  .header-logo span { color: var(--gold-light); }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .header-user {
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+  }
+  .header-user strong { color: white; }
+  .btn-logout {
+    background: rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.8);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-logout:hover { background: rgba(255,255,255,0.2); }
+
+  /* NAV TABS */
+  .nav-tabs {
+    background: white;
+    border-bottom: 2px solid var(--gray-pale);
+    padding: 0 24px;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+  }
+  .nav-tab {
+    padding: 14px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--gray-mid);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    white-space: nowrap;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .nav-tab:hover { color: var(--terracotta); }
+  .nav-tab.active { color: var(--terracotta); border-bottom-color: var(--terracotta); font-weight: 600; }
+  .tab-icon { font-size: 16px; }
+
+  /* MAIN CONTENT */
+  .main-content {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 28px 20px;
+  }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* CARDS */
+  .card {
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--charcoal);
+    margin-bottom: 6px;
+  }
+  .card-sub {
+    font-size: 12px;
+    color: var(--gray-mid);
+    margin-bottom: 20px;
+  }
+
+  /* FORM ELEMENTS */
+  .form-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 16px; }
+  .form-group { flex: 1; min-width: 160px; }
+  .form-group label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--gray-dark);
+    margin-bottom: 6px;
+  }
+  .form-group select, .form-group input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 2px solid var(--gray-light);
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--charcoal);
+    background: var(--cream);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-group select:focus, .form-group input:focus { border-color: var(--terracotta); }
+
+  .btn {
+    padding: 10px 20px;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-primary { background: var(--terracotta); color: white; }
+  .btn-primary:hover { background: var(--terracotta-dark); transform: translateY(-1px); }
+  .btn-success { background: var(--green); color: white; }
+  .btn-success:hover { background: #219a52; }
+  .btn-danger { background: var(--red); color: white; }
+  .btn-danger:hover { background: #a93226; }
+  .btn-secondary { background: var(--gray-pale); color: var(--gray-dark); border: 1px solid var(--gray-light); }
+  .btn-secondary:hover { background: var(--gray-light); }
+  .btn-gold { background: var(--gold); color: white; }
+  .btn-gold:hover { background: #b8901f; }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+  /* BADGE */
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .badge-infantil { background: #E8F4E8; color: #27AE60; }
+  .badge-juvenil { background: #E8F0F8; color: #2980B9; }
+  .badge-blocked { background: #FCE8E8; color: var(--red); }
+  .badge-libre { background: #E8F8EE; color: var(--green); }
+  .badge-ocupado { background: #FCF0E8; color: var(--terracotta); }
+  .badge-pendiente { background: #FFF8E1; color: #F39C12; }
+  .badge-confirmado { background: #E8F8EE; color: var(--green); }
+
+  /* ABSENCES SECTION */
+  .absence-form-area { background: var(--gray-pale); border-radius: var(--radius-sm); padding: 20px; margin-bottom: 20px; }
+
+  /* REEMPLAZOS TABLE */
+  .reemplazos-grid {
+    display: grid;
+    gap: 12px;
+  }
+  .bloque-card {
+    background: white;
+    border: 2px solid var(--gray-light);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+  .bloque-header {
+    background: var(--charcoal);
+    color: white;
+    padding: 10px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .bloque-header-info { font-size: 13px; font-weight: 600; }
+  .bloque-header-curso { font-size: 12px; color: rgba(255,255,255,0.6); }
+  .bloque-body { padding: 14px 16px; }
+
+  .candidato-list { display: flex; flex-direction: column; gap: 8px; }
+  .candidato-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--gray-light);
+    background: var(--cream);
+    transition: border-color 0.2s;
+  }
+  .candidato-item.selected {
+    border-color: var(--terracotta);
+    background: #FFF5F0;
+  }
+  .candidato-item.confirmed {
+    border-color: var(--green);
+    background: #F0FFF5;
+  }
+  .candidato-rank {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--terracotta);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .candidato-info { flex: 1; }
+  .candidato-name { font-size: 13px; font-weight: 600; }
+  .candidato-meta { font-size: 11px; color: var(--gray-mid); margin-top: 2px; }
+  .candidato-actions { display: flex; gap: 6px; }
+
+  .no-candidatos {
+    background: #FEF8F5;
+    border: 1.5px dashed var(--terracotta-light);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    text-align: center;
+    color: var(--terracotta);
+    font-size: 13px;
+  }
+
+  /* HISTORIAL */
+  .historial-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .historial-table th {
+    background: var(--charcoal);
+    color: white;
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .historial-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--gray-pale);
+    vertical-align: middle;
+  }
+  .historial-table tr:hover td { background: var(--gray-pale); }
+
+  /* PROFESORES */
+  .profesores-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .profesor-card {
+    background: white;
+    border: 2px solid var(--gray-light);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    position: relative;
+    transition: border-color 0.2s;
+  }
+  .profesor-card.blocked { border-color: var(--red); background: #FFF8F8; }
+  .profesor-card.sobrecarga-card { border-color: #E74C3C; background: #FFF5F5; }
+  .profesor-name { font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .profesor-info { font-size: 12px; color: var(--gray-mid); line-height: 1.6; }
+  .profesor-actions { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .profesor-badge { position: absolute; top: 12px; right: 12px; }
+  .block-reason { font-size: 11px; color: var(--red); margin-top: 4px; }
+
+  /* STATS */
+  .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .stat-card {
+    background: white;
+    border-radius: var(--radius-sm);
+    padding: 20px;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+    border-top: 4px solid var(--terracotta);
+  }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 900; color: var(--terracotta); }
+  .stat-label { font-size: 11px; color: var(--gray-mid); text-transform: uppercase; letter-spacing: 0.8px; margin-top: 4px; }
+
+  /* NOTIFICATION PANEL */
+  .notif-panel {
+    position: fixed;
+    top: 70px;
+    right: 16px;
+    width: 320px;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .notif {
+    background: white;
+    border-radius: 10px;
+    padding: 14px 16px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    border-left: 4px solid var(--green);
+    animation: slideIn 0.3s ease, fadeOut 0.4s ease 3.6s forwards;
+    pointer-events: all;
+    font-size: 13px;
+  }
+  .notif.error { border-left-color: var(--red); }
+  .notif.info { border-left-color: var(--blue); }
+  .notif strong { display: block; margin-bottom: 2px; font-size: 13px; }
+  .notif span { color: var(--gray-mid); font-size: 12px; }
+  @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  @keyframes fadeOut { to { opacity: 0; transform: translateX(100%); } }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 300;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: white;
+    border-radius: var(--radius);
+    padding: 28px;
+    max-width: 500px;
+    width: 100%;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.4);
+  }
+  .modal h3 { font-family: 'Playfair Display', serif; font-size: 20px; margin-bottom: 12px; }
+  .modal p { font-size: 13px; color: var(--gray-dark); margin-bottom: 20px; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+  /* HORARIO MINI */
+  .mini-horario { overflow-x: auto; margin-top: 12px; }
+  .mini-horario table { border-collapse: collapse; font-size: 11px; width: 100%; }
+  .mini-horario th {
+    background: var(--charcoal);
+    color: white;
+    padding: 6px 8px;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 600;
+  }
+  .mini-horario td {
+    border: 1px solid var(--gray-light);
+    padding: 5px 6px;
+    text-align: center;
+    font-size: 10px;
+    min-width: 80px;
+  }
+  .mini-horario td.ocupado { background: #FDEBD0; }
+  .mini-horario td.libre { background: #E9F7EF; color: var(--green); font-weight: 600; }
+  .mini-horario td.no-class { background: var(--gray-pale); color: var(--gray-mid); }
+
+  /* DIAS FALTA */
+  .dia-checkbox { display: flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
+  .dia-checkbox input { width: 16px; height: 16px; accent-color: var(--terracotta); }
+  .dias-grid { display: flex; gap: 12px; flex-wrap: wrap; margin: 12px 0; }
+
+  /* Separator */
+  .sep { border: none; border-top: 1px solid var(--gray-pale); margin: 20px 0; }
+
+  /* Empty state */
+  .empty-state { text-align: center; padding: 48px 20px; color: var(--gray-mid); }
+  .empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; }
+
+  /* CALENDARIO */
+  .cal-wrapper { display: flex; gap: 16px; flex-wrap: wrap; }
+  .cal-month {
+    background: white;
+    border: 2px solid var(--gray-light);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    min-width: 260px;
+  }
+  .cal-header {
+    background: var(--charcoal);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .cal-nav {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+    padding: 0 4px;
+    line-height: 1;
+  }
+  .cal-nav:hover { color: var(--gold-light); }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+  .cal-dow {
+    text-align: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--gray-mid);
+    padding: 6px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .cal-day {
+    text-align: center;
+    padding: 7px 4px;
+    font-size: 12px;
+    cursor: pointer;
+    border-radius: 6px;
+    margin: 2px;
+    transition: background 0.15s;
+    position: relative;
+  }
+  .cal-day:hover:not(.cal-empty):not(.cal-weekend):not(.cal-past) { background: var(--gray-pale); }
+  .cal-day.cal-empty { cursor: default; }
+  .cal-day.cal-weekend { color: var(--gray-light); cursor: default; font-size: 11px; }
+  .cal-day.cal-past { color: var(--gray-light); cursor: default; }
+  .cal-day.cal-selected {
+    background: var(--terracotta);
+    color: white;
+    font-weight: 700;
+  }
+  .cal-day.cal-today { border: 2px solid var(--gold); font-weight: 700; }
+  .cal-day.cal-range {
+    background: #FDEBD0;
+    color: var(--terracotta-dark);
+  }
+  .num-meses { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .num-meses label { font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--gray-dark); }
+  .num-meses select { padding: 5px 10px; border: 2px solid var(--gray-light); border-radius: 6px; font-size: 12px; background: var(--cream); }
+
+  /* AUSENTES TAGS */
+  .ausente-tag {
+    display:inline-flex;align-items:center;gap:6px;
+    background:var(--charcoal);color:white;
+    padding:5px 10px;border-radius:20px;font-size:12px;font-weight:600;
+  }
+  .ausente-tag button {
+    background:none;border:none;color:rgba(255,255,255,0.7);
+    cursor:pointer;font-size:14px;line-height:1;padding:0;
+  }
+  .ausente-tag button:hover{color:white;}
+
+  /* FUSION CARD */
+  .fusion-card {
+    background: linear-gradient(135deg,#FFF8E1,#FFFDE7);
+    border: 2px dashed var(--gold);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    margin-top: 10px;
+  }
+  .fusion-card strong { color: #7D5A00; font-size: 13px; }
+  .fusion-card p { font-size: 12px; color: #7D5A00; margin-top: 4px; }
+
+  .badge-sobrecarga { background: #FCE8E8; color: var(--red); font-weight: 700; }
+  .badge-atencion { background: #FFF3CD; color: #856404; font-weight: 700; }
+  .alerta-sobrecarga {
+    background: linear-gradient(135deg, #FFF0F0, #FFF5F5);
+    border: 2px solid var(--red);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+  .alerta-sobrecarga .alerta-title { font-weight: 700; color: var(--red); font-size: 13px; margin-bottom: 8px; }
+  .alerta-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px; background: white; border-radius: 6px;
+    margin-bottom: 6px; border-left: 3px solid var(--red);
+    font-size: 12px;
+  }
+  .alerta-item.atencion { border-left-color: var(--gold); }
+
+  /* HOJA DEL DÍA */
+  .hoja-tabla { width:100%;border-collapse:collapse;font-size:13px; }
+  .hoja-tabla th { background:var(--charcoal);color:white;padding:10px 14px;text-align:left;font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase; }
+  .hoja-tabla td { padding:10px 14px;border-bottom:1px solid var(--gray-pale);vertical-align:middle; }
+  .hoja-tabla tr:nth-child(even) td { background:var(--gray-pale); }
+  .hoja-dia-header { background:var(--charcoal);color:white;padding:12px 16px;border-radius:var(--radius-sm) var(--radius-sm) 0 0;font-family:'Playfair Display',serif;font-size:16px;font-weight:700;margin-top:20px; }
+  .hoja-dia-header:first-child { margin-top:0; }
+  @media print {
+    .app-header,.nav-tabs,.absence-form-area,.btn,.nav-tab { display:none!important; }
+    .section { display:block!important; }
+    #section-hoja { display:block!important; }
+    #section-reemplazos,#section-historial,#section-profesores,#section-estadisticas,
+    #section-banco,#section-calendario { display:none!important; }
+    body { background:white!important; }
+    .card { box-shadow:none!important;border:1px solid #ddd; }
+  }
+
+  /* BANCO DE HORAS */
+  .banco-tabla { width:100%;border-collapse:collapse;font-size:13px; }
+  .banco-tabla th { background:var(--charcoal);color:white;padding:10px 14px;text-align:left;font-size:11px;text-transform:uppercase; }
+  .banco-tabla td { padding:10px 14px;border-bottom:1px solid var(--gray-pale);vertical-align:middle; }
+  .banco-bar { height:8px;border-radius:4px;background:linear-gradient(90deg,var(--terracotta),var(--gold));display:inline-block; }
+
+  /* CALENDARIO ANUAL */
+  .cal-anual-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px; }
+  .cal-anual-mes { background:white;border:1px solid var(--gray-light);border-radius:var(--radius-sm);overflow:hidden; }
+  .cal-anual-mes-header { background:var(--charcoal);color:white;padding:8px 12px;font-size:12px;font-weight:600;text-align:center; }
+  .cal-anual-dias { display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:6px; }
+  .cal-anual-dia { width:100%;aspect-ratio:1;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:10px;cursor:default; }
+  .cal-anual-dia.ausente-licencia { background:var(--red);color:white;font-weight:700; }
+  .cal-anual-dia.ausente-permiso { background:var(--gold);color:white;font-weight:700; }
+  .cal-anual-dia.ausente-capacitacion { background:var(--sage);color:white;font-weight:700; }
+  .cal-anual-dia.ausente-otro { background:var(--blue);color:white;font-weight:700; }
+  .cal-anual-dia.finde { color:var(--gray-light); }
+  .cal-anual-dia.vacio { background:transparent; }
+
+  /* RESPUESTA PROFE */
+  .resp-si { border-left:4px solid var(--green)!important; }
+  .resp-no { border-left:4px solid var(--red)!important; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--gray-pale); }
+  ::-webkit-scrollbar-thumb { background: var(--gray-light); border-radius: 3px; }
+
+  @media (max-width: 600px) {
+    .main-content { padding: 16px 12px; }
+    .form-row { flex-direction: column; }
+    .form-group { min-width: 100%; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .app-header { padding: 0 12px; }
+    .header-logo { font-size: 16px; }
+  }
+
+  .highlight-box {
+    background: linear-gradient(135deg, #FFF5F0, #FFF8F4);
+    border: 2px solid var(--terracotta-light);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+  .highlight-box strong { color: var(--terracotta-dark); }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    color: var(--charcoal);
+    margin-bottom: 4px;
+  }
+  .section-desc { font-size: 13px; color: var(--gray-mid); margin-bottom: 24px; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">Alma & Mente</div>
+    <div class="login-sub">Sistema de Reemplazos</div>
+    <h2>Acceso Restringido</h2>
+    <p>Solo personal autorizado: Adrián y Héctor</p>
+    <div class="login-field">
+      <label>Usuario</label>
+      <input type="text" id="login-user" placeholder="usuario" autocomplete="off">
+    </div>
+    <div class="login-field">
+      <label>Contraseña</label>
+      <input type="password" id="login-pass" placeholder="contraseña">
+    </div>
+    <button class="btn-login" onclick="doLogin()">Ingresar al Sistema</button>
+    <div class="login-error" id="login-error">Usuario o contraseña incorrectos</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <header class="app-header">
+    <div class="header-logo">Alma <span>&</span> Mente <span style="font-size:12px;color:rgba(255,255,255,0.4);font-family:'DM Sans';font-weight:300;"> · Reemplazos</span></div>
+    <div class="header-right">
+      <div class="header-user">Sesión: <strong id="session-user"></strong></div>
+      <button class="btn-logout" onclick="doLogout()">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <nav class="nav-tabs">
+    <div class="nav-tab active" onclick="showTab('reemplazos')" id="tab-reemplazos"><span class="tab-icon">🔄</span> Reemplazos</div>
+    <div class="nav-tab" onclick="showTab('hoja')" id="tab-hoja"><span class="tab-icon">📄</span> Hoja del Día</div>
+    <div class="nav-tab" onclick="showTab('historial')" id="tab-historial"><span class="tab-icon">📋</span> Historial</div>
+    <div class="nav-tab" onclick="showTab('banco')" id="tab-banco"><span class="tab-icon">⏱️</span> Banco de Horas</div>
+    <div class="nav-tab" onclick="showTab('calendario')" id="tab-calendario"><span class="tab-icon">🗓️</span> Calendario Anual</div>
+    <div class="nav-tab" onclick="showTab('profesores')" id="tab-profesores"><span class="tab-icon">👨‍🏫</span> Guías</div>
+    <div class="nav-tab" onclick="showTab('estadisticas')" id="tab-estadisticas"><span class="tab-icon">📊</span> Estadísticas</div>
+  </nav>
+
+  <div class="main-content">
+
+    <!-- REEMPLAZOS -->
+    <div class="section active" id="section-reemplazos">
+      <div class="section-title">Gestión de Reemplazos</div>
+      <div class="section-desc">Registra la ausencia de un guía y el sistema calculará los reemplazos automáticamente.</div>
+
+      <div class="card">
+        <div class="card-title">Registrar Ausencias</div>
+        <div class="card-sub">Selecciona uno o más guías ausentes y los días que faltarán</div>
+
+        <div class="absence-form-area">
+          <!-- AUSENTES (múltiples) -->
+          <div class="form-group" style="margin-bottom:14px;">
+            <label>Guías Ausentes <span style="color:var(--gray-mid);font-weight:400;">(puedes seleccionar más de uno)</span></label>
+            <div id="ausentes-lista" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;"></div>
+            <div style="display:flex;gap:8px;margin-top:10px;align-items:flex-end;flex-wrap:wrap;">
+              <div style="flex:2;min-width:160px;">
+                <div style="font-size:11px;font-weight:600;text-transform:uppercase;color:var(--gray-dark);margin-bottom:4px;">Guía</div>
+                <select id="sel-ausente" style="width:100%;padding:10px 14px;border:2px solid var(--gray-light);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;background:var(--cream);">
+                  <option value="">— Seleccionar —</option>
+                </select>
+              </div>
+              <div style="flex:1;min-width:120px;">
+                <div style="font-size:11px;font-weight:600;text-transform:uppercase;color:var(--gray-dark);margin-bottom:4px;">Motivo</div>
+                <select id="sel-motivo" style="width:100%;padding:10px 14px;border:2px solid var(--gray-light);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;background:var(--cream);">
+                  <option value="Licencia médica">Licencia médica</option>
+                  <option value="Permiso">Permiso</option>
+                  <option value="Día libre">Día libre</option>
+                  <option value="Capacitación">Capacitación</option>
+                  <option value="Otro">Otro</option>
+                </select>
+              </div>
+              <div style="flex:1;min-width:120px;">
+                <div style="font-size:11px;font-weight:600;text-transform:uppercase;color:var(--gray-dark);margin-bottom:4px;">Desde</div>
+                <input type="date" id="aus-desde" style="width:100%;padding:10px 14px;border:2px solid var(--gray-light);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;background:var(--cream);">
+              </div>
+              <div style="flex:1;min-width:120px;">
+                <div style="font-size:11px;font-weight:600;text-transform:uppercase;color:var(--gray-dark);margin-bottom:4px;">Hasta</div>
+                <input type="date" id="aus-hasta" style="width:100%;padding:10px 14px;border:2px solid var(--gray-light);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;background:var(--cream);">
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="agregarAusente()" style="margin-bottom:2px;">+ Agregar</button>
+            </div>
+          </div>
+
+          <!-- CALENDARIO -->
+          <div class="form-group" style="margin-bottom:16px;">
+            <label>Seleccionar fechas de ausencia</label>
+            <div id="calendario-container" style="margin-top:8px;"></div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:12px;">
+            <label>Días seleccionados</label>
+            <div id="dias-seleccionados-resumen" style="font-size:12px;color:var(--gray-mid);margin-top:4px;">Ningún día seleccionado</div>
+          </div>
+
+          <!-- DÍAS DE SEMANA (modo rápido) -->
+          <div class="form-group" style="margin-bottom:12px;">
+            <label>O seleccionar días de la semana directamente</label>
+            <div class="dias-grid" id="dias-grid">
+              <label class="dia-checkbox"><input type="checkbox" value="Lunes"> Lunes</label>
+              <label class="dia-checkbox"><input type="checkbox" value="Martes"> Martes</label>
+              <label class="dia-checkbox"><input type="checkbox" value="Miércoles"> Miércoles</label>
+              <label class="dia-checkbox"><input type="checkbox" value="Jueves"> Jueves</label>
+              <label class="dia-checkbox"><input type="checkbox" value="Viernes"> Viernes</label>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="calcularReemplazos()">⚡ Calcular Reemplazos</button>
+        </div>
+      </div>
+
+      <div id="resultado-reemplazos"></div>
+    </div>
+
+    <!-- HISTORIAL -->
+    <div class="section" id="section-historial">
+      <div class="section-title">Historial de Reemplazos</div>
+      <div class="section-desc">Registro completo de todos los reemplazos realizados y confirmados.</div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+          <div>
+            <div style="font-size:12px;color:var(--gray-mid);">Reemplazos confirmados en el sistema</div>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="exportarHistorial()">⬇ Exportar</button>
+        </div>
+        <div id="historial-content">
+          <div class="empty-state">
+            <div class="empty-icon">📋</div>
+            <p>No hay reemplazos confirmados aún.<br>Ve a "Gestión de Reemplazos" para comenzar.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFESORES -->
+    <div class="section" id="section-profesores">
+      <div class="section-title">Gestión de Guías</div>
+      <div class="section-desc">Administra los datos de contacto y estado de bloqueo de los guías.</div>
+
+      <div class="card" id="profesores-grid-card">
+        <div class="card-title">Guías del Colegio</div>
+        <div class="card-sub">Puedes bloquear temporalmente a un guía para que no reciba reemplazos</div>
+        <div class="profesores-grid" id="profesores-grid"></div>
+      </div>
+    </div>
+
+    <!-- ESTADÍSTICAS -->
+    <div class="section" id="section-estadisticas">
+      <div class="section-title">Estadísticas</div>
+      <div class="section-desc">Distribución de carga de reemplazos por guía.</div>
+      <div id="sobrecarga-panel"></div>
+      <div class="stats-row" id="stats-row"></div>
+      <div class="card">
+        <div class="card-title">Carga por Guía</div>
+        <div id="stats-bars"></div>
+      </div>
+    </div>
+
+    <!-- HOJA DEL DÍA -->
+    <div class="section" id="section-hoja">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+        <div>
+          <div class="section-title">Hoja del Día</div>
+          <div class="section-desc">Resumen imprimible de todos los reemplazos confirmados.</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <div class="form-group" style="min-width:140px;margin-bottom:0;">
+            <select id="hoja-dia-sel" onchange="renderHojaDia()" style="padding:9px 14px;border:2px solid var(--gray-light);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;background:var(--cream);">
+              <option value="">— Todos los días —</option>
+              <option>Lunes</option><option>Martes</option><option>Miércoles</option>
+              <option>Jueves</option><option>Viernes</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="imprimirHoja()">🖨️ Imprimir</button>
+          <button class="btn btn-secondary" onclick="exportarHojaCSV()">⬇ CSV</button>
+        </div>
+      </div>
+      <div id="hoja-content"></div>
+    </div>
+
+    <!-- BANCO DE HORAS -->
+    <div class="section" id="section-banco">
+      <div class="section-title">Banco de Horas de Reemplazo</div>
+      <div class="section-desc">Registro acumulado de horas extras realizadas por cada guía.</div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+          <div style="font-size:12px;color:var(--gray-mid);">Cada bloque de reemplazo = 1 hora pedagógica</div>
+          <button class="btn btn-secondary btn-sm" onclick="exportarBanco()">⬇ Exportar</button>
+        </div>
+        <div id="banco-content"></div>
+      </div>
+    </div>
+
+    <!-- CALENDARIO ANUAL -->
+    <div class="section" id="section-calendario">
+      <div class="section-title">Calendario Anual de Ausencias</div>
+      <div class="section-desc">Vista completa de todas las ausencias registradas en el año.</div>
+      <div class="card">
+        <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+          <select id="cal-anual-año" onchange="renderCalendarioAnual()" style="padding:8px 12px;border:2px solid var(--gray-light);border-radius:8px;font-size:13px;background:var(--cream);">
+            <option value="2025">2025</option><option value="2026" selected>2026</option><option value="2027">2027</option>
+          </select>
+          <select id="cal-anual-profe" onchange="renderCalendarioAnual()" style="padding:8px 12px;border:2px solid var(--gray-light);border-radius:8px;font-size:13px;background:var(--cream);">
+            <option value="">— Todos los guías —</option>
+          </select>
+        </div>
+        <div id="calendario-anual-content"></div>
+        <div style="display:flex;gap:16px;margin-top:12px;font-size:11px;flex-wrap:wrap;">
+          <span><span style="display:inline-block;width:12px;height:12px;background:var(--red);border-radius:2px;margin-right:4px;"></span>Licencia médica</span>
+          <span><span style="display:inline-block;width:12px;height:12px;background:var(--gold);border-radius:2px;margin-right:4px;"></span>Permiso / Día libre</span>
+          <span><span style="display:inline-block;width:12px;height:12px;background:var(--sage);border-radius:2px;margin-right:4px;"></span>Capacitación</span>
+          <span><span style="display:inline-block;width:12px;height:12px;background:var(--blue);border-radius:2px;margin-right:4px;"></span>Otro</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL VISTA PROFESOR REEMPLAZANTE -->
+<div class="modal-overlay" id="modal-vista-profe">
+  <div class="modal" style="max-width:480px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <h3 id="modal-vp-nombre" style="margin-bottom:0;"></h3>
+      <button onclick="closeModal('modal-vista-profe')" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--gray-mid);">×</button>
+    </div>
+    <div id="modal-vp-content"></div>
+    <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--gray-pale);">
+      <div style="font-size:11px;color:var(--gray-mid);margin-bottom:8px;">¿Puedes realizar este reemplazo?</div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-success" style="flex:1;" onclick="respuestaProfe('si')">✅ Sí, puedo</button>
+        <button class="btn btn-danger" style="flex:1;" onclick="respuestaProfe('no')">❌ No puedo</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONTACTO -->
+<div class="modal-overlay" id="modal-contacto">
+  <div class="modal">
+    <h3>Datos de Contacto</h3>
+    <p>Actualiza el email, WhatsApp y teléfono del guía.</p>
+    <input type="hidden" id="modal-profe-id">
+    <div class="form-group" style="margin-bottom:12px;">
+      <label>Email</label>
+      <input type="email" id="modal-email" placeholder="correo@ejemplo.com">
+    </div>
+    <div class="form-group" style="margin-bottom:12px;">
+      <label>WhatsApp (con código de país)</label>
+      <input type="text" id="modal-wa" placeholder="+56912345678">
+    </div>
+    <div class="form-group" style="margin-bottom:20px;">
+      <label>Teléfono SMS</label>
+      <input type="text" id="modal-sms" placeholder="+56912345678">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('modal-contacto')">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarContacto()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL BLOQUEO -->
+<div class="modal-overlay" id="modal-bloqueo">
+  <div class="modal">
+    <h3 id="modal-bloqueo-title">Bloquear Guía</h3>
+    <p id="modal-bloqueo-desc">Este guía no recibirá asignaciones de reemplazo mientras esté bloqueado.</p>
+    <div class="form-group" style="margin-bottom:20px;" id="modal-reason-group">
+      <label>Motivo del bloqueo</label>
+      <input type="text" id="modal-reason" placeholder="Ej: Licencia médica, permiso, etc.">
+    </div>
+    <input type="hidden" id="modal-bloqueo-id">
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('modal-bloqueo')">Cancelar</button>
+      <button class="btn btn-danger" id="modal-bloqueo-btn" onclick="confirmarBloqueo()">Bloquear</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICACIONES -->
+<div class="notif-panel" id="notif-panel"></div>
+
+<script>
+// ======================================================
+//  DATOS DEL SISTEMA
+// ======================================================
+
+const USUARIOS = {
+  'adrian': { pass: 'alma2024', nombre: 'Adrián' },
+  'hector': { pass: 'mente2024', nombre: 'Héctor' }
+};
+
+const BLOQUES = [
+  { id: 'B1', hora: '8:00–8:45', label: 'Bloque 1 (8:00–8:45)' },
+  { id: 'B2', hora: '9:00–10:00', label: 'Bloque 2 (9:00–10:00)' },
+  { id: 'B3', hora: '10:15–11:15', label: 'Bloque 3 (10:15–11:15)' },
+  { id: 'B4', hora: '11:30–12:30', label: 'Bloque 4 (11:30–12:30)' },
+  { id: 'B5', hora: '14:00–14:40', label: 'Bloque 5 (14:00–14:40)' },
+  { id: 'B6', hora: '14:40–15:20', label: 'Bloque 6 (14:40–15:20)' },
+];
+
+const DIAS = ['Lunes','Martes','Miércoles','Jueves','Viernes'];
+
+const SEDE = {
+  infantil: ['Primeros Pasos','P. Pasos','Senior','Mayor','Junior','Junior y Mayor','P. Pasos, Junior y Mayor','Infantil 5','Infantil 6','P. Pasos, Mayor y Senior'],
+  juvenil: ['Juvenil 7','Juvenil 8','Zenith 1','Zenith 2','Zenith 3','Zenith 4','Zenith 3 y 4','Zenith 1 y 2','Com. Juvenil','Com. Infantil','Zenith 3 y Pedro','Juvenil 5','Zenith 4']
+};
+
+function getSede(curso) {
+  if (!curso) return null;
+  const c = curso.toLowerCase();
+  for (const s of SEDE.infantil) if (c.includes(s.toLowerCase())) return 'infantil';
+  for (const s of SEDE.juvenil) if (c.includes(s.toLowerCase())) return 'juvenil';
+  if (c.includes('infantil')) return 'infantil';
+  if (c.includes('zenith') || c.includes('juvenil')) return 'juvenil';
+  return null;
+}
+
+function isReemplazable(actividad) {
+  if (!actividad) return false;
+  const no = ['almuerzo','entrada','recreo','salida','cierre','aseo','reunión','taller','pedro alvear','dirección','sendero','formación y dirección'];
+  const a = actividad.toLowerCase();
+  return !no.some(n => a.includes(n));
+}
+
+function esColaboracion(actividad) {
+  if (!actividad) return false;
+  const a = actividad.toLowerCase();
+  return a.includes('colaboración') || a.includes('planificación') || a.includes('formación');
+}
+
+// Grupos de niveles similares que pueden fusionarse (misma sede implícita)
+const NIVELES_SIMILARES = [
+  ['Zenith 1','Zenith 2'],
+  ['Zenith 3','Zenith 4','Zenith 3 y 4'],
+  ['Juvenil 7','Juvenil 8'],
+  ['Infantil 5','Infantil 6'],
+  ['Junior','Mayor','Junior y Mayor'],
+  ['P. Pasos','Senior'],
+];
+
+// Disponibles por bloque según horario real validado (fuente de verdad)
+// Formato: DISPONIBLES[dia][bloqueId] = [lista de nombres parciales]
+const DISPONIBLES_VALIDADOS = {
+  'Lunes': {
+    'B1': ['Miguel','Lilli'],
+    'B2': ['Valentina'],
+    'B3': ['Sujey','Sebastián','Miguel','Lilli'],
+    'B4': ['Sujey','Miguel','Lilli'],
+    'B5': ['Sujey','Sebastián','Jenny','Alejandra'],
+    'B6': ['Catalina','Miguel','Lilli'],
+  },
+  'Martes': {
+    'B1': ['Miguel','Lilli'],
+    'B2': ['Víctor','Sujey','Lilli'],
+    'B3': ['Cristóbal','Catalina','Lilli'],
+    'B4': ['Sujey','Lilli','Miguel'],
+    'B5': ['Sujey','Sebastián','Catalina'],
+    'B6': ['Sujey','Maximiliano','Ainhoa'],
+  },
+  'Miércoles': {
+    'B1': ['Miguel','Lilli'],
+    'B2': ['Lilli'],
+    'B3': ['Sujey','Sebastián','Catalina','Lilli'],
+    'B4': ['Héctor','Cristóbal','Catalina','Lilli'],
+    'B5': ['Sujey','Jenny','Héctor'],
+    'B6': ['Sebastián','Héctor','Catalina'],
+  },
+  'Jueves': {
+    'B1': ['Miguel','Lilli'],
+    'B2': ['Sujey','Catalina','Alejandra','Lilli'],
+    'B3': ['Sebastián','Catalina','Lilli'],
+    'B4': ['Sujey','Catalina','Miguel','Lilli'],
+    'B5': ['Sujey','Catalina'],
+    'B6': ['Sujey','Jenny','Héctor','Ainhoa'],
+  },
+  'Viernes': {
+    'B1': ['Miguel','Lilli','Valentina'],
+    'B2': ['Catalina','Alejandra','Miguel'],
+    'B3': ['Sujey','Catalina','Miguel','Lilli'],
+    'B4': ['Catalina','Miguel','Lilli'],
+    'B5': [],
+    'B6': [],
+  },
+};
+
+// Nombres parciales → nombres completos
+const NOMBRE_MAP = {
+  'miguel': 'Miguel Faure',
+  'lilli': 'Lillian Stuardo',
+  'valentina': 'Valentina Bianchi',
+  'sujey': 'Sujey Araya',
+  'sebastián': 'Sebastián Contreras',
+  'seba': 'Sebastián Contreras',
+  'víctor': 'Víctor Fauré',
+  'victor': 'Víctor Fauré',
+  'cristóbal': 'Cristóbal Silva',
+  'cristobal': 'Cristóbal Silva',
+  'catalina': 'Catalina Canales',
+  'cata': 'Catalina Canales',
+  'héctor': 'Héctor Arteaga',
+  'hector': 'Héctor Arteaga',
+  'maximiliano': 'Maximiliano Bascuñán',
+  'max': 'Maximiliano Bascuñán',
+  'ainhoa': 'Ainhoa Sáez',
+  'jenny': 'Jenny Barra',
+  'alejandra': 'Alejandra Muñoz',
+  'ale': 'Alejandra Muñoz',
+  'felipe': 'Felipe Elgueta',
+};
+
+function resolverNombre(parcial) {
+  return NOMBRE_MAP[parcial.toLowerCase()] || parcial;
+}
+
+function estaDisponibleValidado(prof, dia, bloqueId) {
+  const lista = DISPONIBLES_VALIDADOS[dia]?.[bloqueId] || [];
+  return lista.some(p => resolverNombre(p) === prof);
+}
+
+// Asignaturas genéricas que permiten fusión entre niveles más distantes
+const ASIGNATURAS_GENERICAS = [
+  'deporte','actividad física','acondicionamiento','circuitos','yoga','sinergia',
+  'arte','ilustración','música','teatro','eco arte','cocina','handmade',
+  'taller','formación','educación emocional','recreo activo',
+];
+
+function esAsignaturaGenerica(asig) {
+  const a = (asig || '').toLowerCase();
+  return ASIGNATURAS_GENERICAS.some(g => a.includes(g));
+}
+
+function getNivelGroup(curso) {
+  if (!curso) return null;
+  const c = curso.toLowerCase();
+  for (const grupo of NIVELES_SIMILARES) {
+    if (grupo.some(g => c.includes(g.toLowerCase()))) return grupo;
+  }
+  return null;
+}
+
+function nivelEsSimilar(curso1, curso2) {
+  const g1 = getNivelGroup(curso1);
+  const g2 = getNivelGroup(curso2);
+  if (!g1 || !g2) return false;
+  return g1.some(x => g2.some(y => x === y));
+}
+
+// Cuenta bloques con clase real que tiene un profesor en un día
+function horasClaseDia(prof, dia) {
+  let count = 0;
+  BLOQUES.forEach(b => {
+    const h = HORARIOS[prof]?.[dia]?.[b.id];
+    if (h && isReemplazable(h.asig + ' ' + (h.curso||'')) && !esColaboracion(h.asig)) count++;
+  });
+  return count;
+}
+
+// Busca opciones de fusión para un curso ausente en un bloque/día
+// Retorna array de {profe, curso, asignatura, sede, tipoFusion}
+function buscarFusiones(cursoAusente, asigAusente, sedeCurso, dia, bloqueId) {
+  const opciones = [];
+  const esGenerica = esAsignaturaGenerica(asigAusente);
+
+  TODOS_PROFESORES.forEach(prof => {
+    if (profesoresData[prof].bloqueado) return;
+    if (ausentesSeleccionados.find(a => a.nombre === prof)) return;
+    const h = HORARIOS[prof]?.[dia]?.[bloqueId];
+    if (!h) return;
+    if (!isReemplazable(h.asig + ' ' + (h.curso||''))) return;
+    if (esColaboracion(h.asig)) return;
+    // Mismo día/bloque ese profesor SÍ tiene clase → el curso ausente se une a él
+    if (h.sede !== sedeCurso) return; // no se trasladan grupos
+
+    const esSimilar = nivelEsSimilar(cursoAusente, h.curso);
+    const profGenerica = esAsignaturaGenerica(h.asig);
+
+    if (esSimilar || esGenerica || profGenerica) {
+      opciones.push({
+        profe: prof,
+        curso: h.curso,
+        asignatura: h.asig,
+        sede: h.sede,
+        tipoFusion: esSimilar ? 'nivel_similar' : 'generica',
+      });
+    }
+  });
+  return opciones;
+}
+
+// HORARIOS ACTUALIZADOS - versión marzo 2026
+// estructura: horarios[profesor][dia][bloque] = {asignatura, curso, sede}
+const HORARIOS = {
+  'Ainhoa Sáez': {
+    'Lunes': {
+      'B1': {asig:'Educ. Emocional', curso:'Senior', sede:'infantil'},
+      'B2': {asig:'Laboratorio', curso:'Junior, Senior y Mayor', sede:'infantil'},
+      'B3': {asig:'Ciencias', curso:'P. Pasos', sede:'infantil'},
+      'B4': {asig:'Ciencias', curso:'Junior y Mayor', sede:'infantil'},
+      'B5': {asig:'Botánica', curso:'Junior y Mayor', sede:'infantil'},
+      'B6': {asig:'Teatro', curso:'Com. Infantil', sede:'infantil'},
+    },
+    'Martes': {
+      'B1': {asig:'Educ. Emocional', curso:'Senior', sede:'infantil'},
+      'B2': {asig:'Ciencias', curso:'Senior', sede:'infantil'},
+      'B3': {asig:'Zoología', curso:'P. Pasos', sede:'infantil'},
+      'B4': {asig:'Historia', curso:'Junior y Mayor', sede:'infantil'},
+      'B5': {asig:'Botánica', curso:'Senior', sede:'infantil'},
+      'B6': null,
+    },
+    'Miércoles': {
+      'B1': {asig:'Educ. Emocional', curso:'Senior', sede:'infantil'},
+      'B2': {asig:'Historia', curso:'P. Pasos', sede:'infantil'},
+      'B3': {asig:'Historia', curso:'Senior', sede:'infantil'},
+      'B4': {asig:'Ciencias', curso:'Junior y Mayor', sede:'infantil'},
+      'B5': {asig:'Laboratorio', curso:'Senior', sede:'infantil'},
+      'B6': {asig:'Teatro', curso:'Com. Infantil', sede:'infantil'},
+    },
+    'Jueves': {
+      'B1': {asig:'Educ. Emocional', curso:'Senior', sede:'infantil'},
+      'B2': {asig:'Historia', curso:'Senior', sede:'infantil'},
+      'B3': {asig:'Puppet Theater', curso:'P. Pasos', sede:'infantil'},
+      'B4': {asig:'Historia', curso:'P. Pasos', sede:'infantil'},
+      'B5': {asig:'Teatro de sombras', curso:'Junior, Mayor y Senior', sede:'infantil'},
+      'B6': null,
+    },
+    'Viernes': {
+      'B1': {asig:'Educ. Emocional', curso:'Senior', sede:'infantil'},
+      'B2': {asig:'Historia', curso:'Junior y Mayor', sede:'infantil'},
+      'B3': {asig:'Ciencias', curso:'Senior', sede:'infantil'},
+      'B4': {asig:'Ciencias', curso:'P. Pasos', sede:'infantil'},
+      'B5': null, 'B6': null,
+    }
+  },
+  'Alejandra Muñoz': {
+    'Lunes': {
+      'B1': {asig:'Educ. Emocional', curso:'Zenith 1', sede:'juvenil'},
+      'B2': {asig:'Acondicionamiento Físico', curso:'Juvenil 8', sede:'juvenil'},
+      'B3': {asig:'Circuitos', curso:'Junior y Mayor', sede:'infantil'},
+      'B4': {asig:'Sinergia Colectiva', curso:'Infantil 6', sede:'infantil'},
+      'B5': null,
+      'B6': {asig:'Taller Deportivo', curso:'Com. Juvenil', sede:'juvenil'},
+    },
+    'Martes': {
+      'B1': {asig:'Educ. Emocional', curso:'Zenith 1', sede:'juvenil'},
+      'B2': {asig:'Sinergia Colectiva', curso:'Infantil 5', sede:'infantil'},
+      'B3': {asig:'Acondicionamiento Físico', curso:'Zenith 1', sede:'juvenil'},
+      'B4': {asig:'Circuitos', curso:'P. Pasos', sede:'infantil'},
+      'B5': {asig:'Arte del Silencio', curso:'Juvenil 8', sede:'juvenil'},
+      'B6': {asig:'Taller Deportivo', curso:'Com. Infantil', sede:'infantil'},
+    },
+    'Miércoles': {
+      'B1': {asig:'Educ. Emocional', curso:'Zenith 1', sede:'juvenil'},
+      'B2': {asig:'Acondicionamiento Físico', curso:'Juvenil 7', sede:'juvenil'},
+      'B3': {asig:'Acondicionamiento Físico', curso:'Infantil 6', sede:'infantil'},
+      'B4': {asig:'Circuitos', curso:'P. Pasos', sede:'infantil'},
+      'B5': {asig:'Acondicionamiento Físico', curso:'Zenith 2', sede:'juvenil'},
+      'B6': {asig:'Taller Deportivo', curso:'Com. Juvenil', sede:'juvenil'},
+    },
+    'Jueves': {
+      'B1': {asig:'Educ. Emocional', curso:'Zenith 1', sede:'juvenil'},
+      'B2': null,
+      'B3': {asig:'Acondicionamiento Físico', curso:'Senior', sede:'infantil'},
+      'B4': {asig:'Acondicionamiento Físico', curso:'Junior y Mayor', sede:'infantil'},
+      'B5': {asig:'Acondicionamiento Físico', curso:'Zenith 3 y 4', sede:'juvenil'},
+      'B6': {asig:'Taller Deportivo', curso:'Com. Infantil', sede:'infantil'},
+    },
+    'Viernes': {
+      'B1': {asig:'Educ. Emocional', curso:'Zenith 1', sede:'juvenil'},
+      'B2': null,
+      'B3': {asig:'Acondicionamiento Físico', curso:'Infantil 5', sede:'infantil'},
+      'B4': {asig:'Sinergia Colectiva', curso:'Senior', sede:'infantil'},
+      'B5': null, 'B6': null,
+    }
+  },
+  'Catalina Canales': {
+    'Lunes': {
+      'B1': null,
+      'B2': {asig:'Cocina', curso:'Zenith 3', sede:'juvenil'},
+      'B3': {asig:'Cocina', curso:'Zenith 4', sede:'juvenil'},
+      'B4': {asig:'Cocina', curso:'Juvenil 8', sede:'juvenil'},
+      'B5': {asig:'Cocina', curso:'Juvenil 7', sede:'juvenil'},
+      'B6': null,
+    },
+    'Martes': {
+      'B1': null,
+      'B2': {asig:'Cocina', curso:'Zenith 2', sede:'juvenil'},
+      'B3': null,
+      'B4': {asig:'Cocina', curso:'Zenith 1', sede:'juvenil'},
+      'B5': null,
+      'B6': null,
+    },
+    'Miércoles': {
+      'B1': null, 'B2': null, 'B3': null,
+      'B4': {asig:'Cocina', curso:'Juvenil 7', sede:'juvenil'},
+      'B5': {asig:'Cocina', curso:'Juvenil 8', sede:'juvenil'},
+      'B6': null,
+    },
+    'Jueves': {
+      'B1': {asig:'Educ. Emocional', curso:'Zenith 1', sede:'juvenil'},
+      'B2': null, 'B3': null, 'B4': null, 'B5': null, 'B6': null,
+    },
+    'Viernes': {
+      'B1': null, 'B2': null, 'B3': null, 'B4': null, 'B5': null, 'B6': null,
+    }
+  },
+  'Cristóbal Silva': {
+    'Lunes': {
+      'B1': null,
+      'B2': {asig:'Matemáticas', curso:'Zenith 4', sede:'juvenil'},
+      'B3': {asig:'Matemáticas', curso:'Zenith 2', sede:'juvenil'},
+      'B4': {asig:'Física', curso:'Zenith 1', sede:'juvenil'},
+      'B5': null, 'B6': null,
+    },
+    'Martes': {
+      'B1': null,
+      'B2': {asig:'Matemáticas', curso:'Zenith 3', sede:'juvenil'},
+      'B3': null,
+      'B4': {asig:'Física', curso:'Juvenil 7', sede:'juvenil'},
+      'B5': null, 'B6': null,
+    },
+    'Miércoles': {
+      'B1': null,
+      'B2': {asig:'Matemáticas', curso:'Zenith 1', sede:'juvenil'},
+      'B3': {asig:'Matemáticas', curso:'Zenith 2', sede:'juvenil'},
+      'B4': null,
+      'B5': {asig:'Nivelación', curso:'Zenith 3 y 4', sede:'juvenil'},
+      'B6': {asig:'Programación', curso:'', sede:'juvenil'},
+    },
+    'Jueves': {
+      'B1': null,
+      'B2': {asig:'Matemáticas', curso:'Zenith 1', sede:'juvenil'},
+      'B3': {asig:'Matemáticas', curso:'Zenith 4', sede:'juvenil'},
+      'B4': {asig:'Física', curso:'Juvenil 8', sede:'juvenil'},
+      'B5': null, 'B6': null,
+    },
+    'Viernes': {
+      'B1': null,
+      'B2': {asig:'Matemáticas', curso:'Zenith 3', sede:'juvenil'},
+      'B3': {asig:'Geometría', curso:'Juvenil 8', sede:'juvenil'},
+      'B4': {asig:'Física', curso:'Zenith 2', sede:'juvenil'},
+      'B5': null, 'B6': null,
+    }
+  },
+  'Felipe Elgueta': {
+    'Lunes': {
+      'B1': {asig:'Educ. Emocional', curso:'Infantil 6', sede:'infantil'},
+      'B2': {asig:'Arte e Ilustración', curso:'Infantil 5', sede:'infantil'},
+      'B3': {asig:'Arte e Ilustración', curso:'Zenith 3', sede:'juvenil'},
+      'B4': {asig:'Arte e Ilustración', curso:'Senior', sede:'infantil'},
+      'B5': {asig:'Arte e Ilustración', curso:'Zenith 2', sede:'juvenil'},
+      'B6': {asig:'Taller Ilustración', curso:'Com. Infantil', sede:'infantil'},
+    },
+    'Martes': {
+      'B1': {asig:'Educ. Emocional', curso:'Infantil 6', sede:'infantil'},
+      'B2': {asig:'Arte e Ilustración', curso:'Zenith 4', sede:'juvenil'},
+      'B3': {asig:'Arte e Ilustración', curso:'Senior', sede:'infantil'},
+      'B4': {asig:'Arte e Ilustración', curso:'Infantil 6', sede:'infantil'},
+      'B5': {asig:'Arte e Ilustración', curso:'Zenith 3 y 4', sede:'juvenil'},
+      'B6': {asig:'Taller Ilustración', curso:'Com. Juvenil', sede:'juvenil'},
+    },
+    'Miércoles': {
+      'B1': {asig:'Educ. Emocional', curso:'Infantil 6', sede:'infantil'},
+      'B2': {asig:'Arte e Ilustración', curso:'Infantil 5', sede:'infantil'},
+      'B3': {asig:'Arte e Ilustración', curso:'P. Pasos, Junior y Mayor', sede:'infantil'},
+      'B4': {asig:'Arte e Ilustración', curso:'Zenith 2', sede:'juvenil'},
+      'B5': {asig:'Arte e Ilustración', curso:'Zenith 1', sede:'juvenil'},
+      'B6': {asig:'Taller Ilustración', curso:'Com. Infantil', sede:'infantil'},
+    },
+    'Jueves': {
+      'B1': {asig:'Educ. Emocional', curso:'Infantil 6', sede:'infantil'},
+      'B2': {asig:'Arte e Ilustración', curso:'Infantil 6', sede:'infantil'},
+      'B3': {asig:'Arte e Ilustración', curso:'Juvenil 8', sede:'juvenil'},
+      'B4': {asig:'Arte e Ilustración', curso:'Zenith 1', sede:'juvenil'},
+      'B5': {asig:'Arte e Ilustración', curso:'Juvenil 7', sede:'juvenil'},
+      'B6': {asig:'Taller Ilustración', curso:'Com. Juvenil', sede:'juvenil'},
+    },
+    'Viernes': {
+      'B1': {asig:'Educ. Emocional', curso:'Infantil 6', sede:'infantil'},
+      'B2': {asig:'Arte e Ilustración', curso:'Juvenil 7', sede:'juvenil'},
+      'B3': {asig:'Arte e Ilustración', curso:'P. Pasos, Junior y Mayor', sede:'infantil'},
+      'B4': {asig:'Arte e Ilustración', curso:'Juvenil 8', sede:'juvenil'},
+      'B5': null, 'B6': null,
+    }
+  },
+  'Héctor Arteaga': {
+    'Lunes': {
+      'B1': {asig:'Educ. Emocional', curso:'Zenith 2', sede:'juvenil'},
+      'B2': {asig:'Biología', curso:'Zenith 1', sede:'juvenil'},
+      'B3': {asig:'Biología', curso:'Juvenil 7', sede:'juvenil'},
+      'B4': {asig:'Química y Laboratorio', curso:'Zenith 2', sede:'juvenil'},
+      'B5': {asig:'Ciencias', curso:'Infantil 6', sede:'infantil'},
+      'B6': null,
+    },
+    'Martes': {
+      'B1': {asig:'Educ. Emocional', curso:'Zenith 2', sede:'juvenil'},
+      'B2': {asig:'Química y Laboratorio', curso:'Juvenil 8', sede:'juvenil'},
+      'B3': {asig:'Ciencias', curso:'Zenith 3 y 4', sede:'juvenil'},
+      'B4': {asig:'Biología', curso:'Zenith 2', sede:'juvenil'},
+      'B5': {asig:'Ciencias', curso:'Infantil 5', sede:'infantil'},
+      'B6': null,
+    },
+    'Miércoles': {
+      'B1': {asig:'Educ. Emocional', curso:'Zenith 2', sede:'juvenil'},
+      'B2': {asig:'Ciencias', curso:'Zenith 3', sede:'juvenil'},
+      'B3': {asig:'Biología', curso:'Juvenil 8', sede:'juvenil'},
+      'B4': null,
+      'B5': null, 'B6': null,
+    },
+    'Jueves': {
+      'B1': {asig:'Educ. Emocional', curso:'Zenith 2', sede:'juvenil'},
+      'B2': {asig:'Ciencias', curso:'Infantil 5', sede:'infantil'},
+      'B3': {asig:'Química y Laboratorio', curso:'Juvenil 7', sede:'juvenil'},
+      'B4': {asig:'Neurociencias', curso:'Zenith 2 y Pedro', sede:'juvenil'},
+      'B5': {asig:'Química y Laboratorio', curso:'Zenith 1', sede:'juvenil'},
+      'B6': null,
+    },
+    'Viernes': {
+      'B1': {asig:'Educ. Emocional', curso:'Zenith 2', sede:'juvenil'},
+      'B2': {asig:'Ciencias', curso:'Infantil 6', sede:'infantil'},
+      'B3': {asig:'Neurociencias', curso:'Zenith 1', sede:'juvenil'},
+      'B4': {asig:'Neurociencias', curso:'Zenith 3 y 4', sede:'juvenil'},
+      'B5': null, 'B6': null,
+    }
+  },
+  'Jenny Barra': {
+    'Lunes': {
+      'B1': {asig:'Educ. Emocional', curso:'Infantil 5', sede:'infantil'},
+      'B2': {asig:'Formación', curso:'', sede:'infantil'},
+      'B3': {asig:'Yoga', curso:'Infantil 5 y 6', sede:'infantil'},
+      'B4': {asig:'Matemáticas', curso:'P. Pasos', sede:'infantil'},
+      'B5': {asig:'Matemáticas', curso:'Senior', sede:'infantil'},
+      'B6': null,
+    },
+    'Martes': {
+      'B1': {asig:'Educ. Emocional', curso:'Infantil 5', sede:'infantil'},
+      'B2': {asig:'Formación', curso:'', sede:'infantil'},
+      'B3': {asig:'Lenguaje', curso:'Junior y Mayor', sede:'infantil'},
+      'B4': {asig:'Lenguaje', curso:'Senior', sede:'infantil'},
+      'B5': {asig:'Lenguaje', curso:'P. Pasos', sede:'infantil'},
+      'B6': null,
+    },
+    'Miércoles': {
+      'B1': {asig:'Educ. Emocional', curso:'Infantil 5', sede:'infantil'},
+      'B2': {asig:'Matemáticas', curso:'Junior y Mayor', sede:'infantil'},
+      'B3': {asig:'Formación', curso:'', sede:'infantil'},
+      'B4': {asig:'Matemáticas', curso:'Senior', sede:'infantil'},
+      'B5': {asig:'Lenguaje', curso:'P. Pasos', sede:'infantil'},
+      'B6': null,
+    },
+    'Jueves': {
+      'B1': {asig:'Educ. Emocional', curso:'Infantil 5', sede:'infantil'},
+      'B2': {asig:'Formación', curso:'', sede:'infantil'},
+      'B3': {asig:'Lenguaje', curso:'Junior y Mayor', sede:'infantil'},
+      'B4': {asig:'Lenguaje', curso:'Senior', sede:'infantil'},
+      'B5': {asig:'Matemáticas', curso:'P. Pasos', sede:'infantil'},
+      'B6': null,
+    },
+    'Viernes': {
+      'B1': {asig:'Educ. Emocional', curso:'Infantil 5', sede:'infantil'},
+      'B2': {asig:'Geometría y Handmade', curso:'Infantil 5', sede:'infantil'},
+      'B3': {asig:'Geometría y Handmade', curso:'Infantil 6', sede:'infantil'},
+      'B4': {asig:'Matemáticas', curso:'Junior y Mayor', sede:'infantil'},
+      'B5': null, 'B6': null,
+    }
+  },
+  'Lillian Stuardo': {
+    'Lunes': {
+      'B1': null, 'B2': null, 'B3': null, 'B4': null,
+      'B5': {asig:'Inglés', curso:'Primeros Pasos', sede:'infantil'},
+      'B6': null,
+    },
+    'Martes': {
+      'B1': null, 'B2': null, 'B3': null, 'B4': null,
+      'B5': {asig:'Inglés', curso:'Junior y Mayor', sede:'infantil'},
+      'B6': null,
+    },
+    'Miércoles': {
+      'B1': null, 'B2': null, 'B3': null, 'B4': null,
+      'B5': {asig:'Inglés', curso:'Junior y Mayor', sede:'infantil'},
+      'B6': null,
+    },
+    'Jueves': {
+      'B1': null, 'B2': null, 'B3': null, 'B4': null,
+      'B5': {asig:'Inglés', curso:'Senior', sede:'infantil'},
+      'B6': null,
+    },
+    'Viernes': {
+      'B1': null,
+      'B2': {asig:'Inglés', curso:'Senior', sede:'infantil'},
+      'B3': null, 'B4': null, 'B5': null, 'B6': null,
+    }
+  },
+  'Maximiliano Bascuñán': {
+    'Lunes': {
+      'B1': {asig:'Educ. Emocional', curso:'Juvenil 8', sede:'juvenil'},
+      'B2': {asig:'Historia', curso:'Zenith 2', sede:'juvenil'},
+      'B3': {asig:'Historia', curso:'Zenith 1', sede:'juvenil'},
+      'B4': {asig:'Historia', curso:'Zenith 4', sede:'juvenil'},
+      'B5': {asig:'Historia', curso:'Infantil 5', sede:'infantil'},
+      'B6': {asig:'Taller Uso de IA', curso:'', sede:'juvenil'},
+    },
+    'Martes': {
+      'B1': {asig:'Educ. Emocional', curso:'Juvenil 8', sede:'juvenil'},
+      'B2': {asig:'Historia', curso:'Juvenil 7', sede:'juvenil'},
+      'B3': {asig:'Historia', curso:'Infantil 5', sede:'infantil'},
+      'B4': {asig:'Historia', curso:'Zenith 3', sede:'juvenil'},
+      'B5': {asig:'Metodología y Debate', curso:'Zenith 1 y 2', sede:'juvenil'},
+      'B6': null,
+    },
+    'Miércoles': {
+      'B1': {asig:'Educ. Emocional', curso:'Juvenil 8', sede:'juvenil'},
+      'B2': {asig:'Historia', curso:'Zenith 4', sede:'juvenil'},
+      'B3': {asig:'Historia', curso:'Zenith 1', sede:'juvenil'},
+      'B4': {asig:'Historia', curso:'Juvenil 8', sede:'juvenil'},
+      'B5': {asig:'Historia', curso:'Infantil 6', sede:'infantil'},
+      'B6': {asig:'Taller Uso de IA', curso:'', sede:'juvenil'},
+    },
+    'Jueves': {
+      'B1': {asig:'Educ. Emocional', curso:'Juvenil 8', sede:'juvenil'},
+      'B2': {asig:'Historia', curso:'Juvenil 7', sede:'juvenil'},
+      'B3': {asig:'Historia', curso:'Zenith 3', sede:'juvenil'},
+      'B4': {asig:'Metodología', curso:'Zenith 3 y 4', sede:'juvenil'},
+      'B5': {asig:'Historia', curso:'Juvenil 8', sede:'juvenil'},
+      'B6': {asig:'Debate', curso:'Zenith 3 y 4', sede:'juvenil'},
+    },
+    'Viernes': {
+      'B1': {asig:'Educ. Emocional', curso:'Juvenil 8', sede:'juvenil'},
+      'B2': {asig:'Metodología', curso:'Zenith 4', sede:'juvenil'},
+      'B3': {asig:'Historia', curso:'Zenith 2', sede:'juvenil'},
+      'B4': {asig:'Historia', curso:'Infantil 6', sede:'infantil'},
+      'B5': null, 'B6': null,
+    }
+  },
+  'Miguel Faure': {
+    'Lunes': {
+      'B1': null, 'B2': null, 'B3': null, 'B4': null,
+      'B5': {asig:'Filosofía', curso:'Zenith 3-4', sede:'juvenil'},
+      'B6': null,
+    },
+    'Martes': {
+      'B1': null,
+      'B2': {asig:'Lenguaje', curso:'Zenith 1', sede:'juvenil'},
+      'B3': {asig:'Lenguaje', curso:'Zenith 2', sede:'juvenil'},
+      'B4': null,
+      'B5': {asig:'Lenguaje', curso:'Juvenil 6', sede:'juvenil'},
+      'B6': null,
+    },
+    'Miércoles': {
+      'B1': null,
+      'B2': {asig:'Lenguaje', curso:'Zenith 2', sede:'juvenil'},
+      'B3': {asig:'Lenguaje', curso:'Zenith 3-4', sede:'juvenil'},
+      'B4': null,
+      'B5': {asig:'Lenguaje', curso:'', sede:'juvenil'},
+      'B6': null,
+    },
+    'Jueves': {
+      'B1': null,
+      'B2': {asig:'Lenguaje', curso:'Zenith 3-4', sede:'juvenil'},
+      'B3': {asig:'Lenguaje', curso:'Zenith 1', sede:'juvenil'},
+      'B4': null,
+      'B5': {asig:'Lenguaje', curso:'Juvenil 6', sede:'juvenil'},
+      'B6': null,
+    },
+    'Viernes': {
+      'B1': null, 'B2': null, 'B3': null, 'B4': null, 'B5': null, 'B6': null,
+    }
+  },
+  'Sujey Araya': {
+    'Lunes': {
+      'B1': {asig:'Educ. Emocional', curso:'P. Pasos, Junior y Mayor', sede:'infantil'},
+      'B2': {asig:'Eco Arte', curso:'P. Pasos', sede:'infantil'},
+      'B3': null, 'B4': null, 'B5': null,
+      'B6': {asig:'Taller Cocina', curso:'P. Pasos, Mayor y Senior', sede:'infantil'},
+    },
+    'Martes': {
+      'B1': {asig:'Educ. Emocional', curso:'P. Pasos, Junior y Mayor', sede:'infantil'},
+      'B2': null,
+      'B3': {asig:'Lenguaje', curso:'Junior y Mayor', sede:'infantil'},
+      'B4': null, 'B5': null, 'B6': null,
+    },
+    'Miércoles': {
+      'B1': {asig:'Educ. Emocional', curso:'P. Pasos, Junior y Mayor', sede:'infantil'},
+      'B2': {asig:'Matemáticas', curso:'Junior y Mayor', sede:'infantil'},
+      'B3': null,
+      'B4': {asig:'Cocina', curso:'Infantil 6', sede:'infantil'},
+      'B5': null,
+      'B6': {asig:'Taller Cocina', curso:'P. Pasos, Mayor y Senior', sede:'infantil'},
+    },
+    'Jueves': {
+      'B1': {asig:'Educ. Emocional', curso:'P. Pasos, Junior y Mayor', sede:'infantil'},
+      'B2': null,
+      'B3': {asig:'Cocina', curso:'Infantil 5', sede:'infantil'},
+      'B4': null, 'B5': null, 'B6': null,
+    },
+    'Viernes': {
+      'B1': {asig:'Educ. Emocional', curso:'P. Pasos, Junior y Mayor', sede:'infantil'},
+      'B2': {asig:'Cocina', curso:'P. Pasos', sede:'infantil'},
+      'B3': null,
+      'B4': {asig:'Matemáticas', curso:'Junior y Mayor', sede:'infantil'},
+      'B5': null, 'B6': null,
+    }
+  },
+  'Valentina Bianchi': {
+    'Lunes': {
+      'B1': {asig:'Colaboración y planificación', curso:'', sede:'infantil'},
+      'B2': {asig:'Música', curso:'P. Pasos, Junior y Mayor', sede:'infantil'},
+      'B3': {asig:'Música', curso:'Senior', sede:'infantil'},
+      'B4': {asig:'Música', curso:'Infantil 5', sede:'infantil'},
+      'B5': {asig:'Música', curso:'Juvenil 8', sede:'juvenil'},
+      'B6': {asig:'Taller Música', curso:'Com. Juvenil', sede:'juvenil'},
+    },
+    'Martes': {
+      'B1': null,
+      'B2': {asig:'Música', curso:'Senior', sede:'infantil'},
+      'B3': {asig:'Música', curso:'Infantil 6', sede:'infantil'},
+      'B4': {asig:'Música', curso:'Juvenil 8', sede:'juvenil'},
+      'B5': {asig:'Música', curso:'Juvenil 7', sede:'juvenil'},
+      'B6': {asig:'Taller Música', curso:'Com. Infantil', sede:'infantil'},
+    },
+    'Miércoles': {
+      'B1': null,
+      'B2': {asig:'Música', curso:'P. Pasos, Junior y Mayor', sede:'infantil'},
+      'B3': {asig:'Música', curso:'Juvenil 7', sede:'juvenil'},
+      'B4': {asig:'Música', curso:'Zenith 1', sede:'juvenil'},
+      'B5': {asig:'Arte del Silencio', curso:'Juvenil 7', sede:'juvenil'},
+      'B6': {asig:'Taller Música', curso:'Com. Juvenil', sede:'juvenil'},
+    },
+    'Jueves': {
+      'B1': null,
+      'B2': {asig:'Música', curso:'Zenith 1', sede:'juvenil'},
+      'B3': {asig:'Música', curso:'Zenith 2', sede:'juvenil'},
+      'B4': {asig:'Música', curso:'Infantil 6', sede:'infantil'},
+      'B5': {asig:'Música', curso:'Zenith 2', sede:'juvenil'},
+      'B6': null,
+    },
+    'Viernes': {
+      'B1': null,
+      'B2': {asig:'Música', curso:'Senior', sede:'infantil'},
+      'B3': {asig:'Música', curso:'Zenith 3 y 4', sede:'juvenil'},
+      'B4': {asig:'Música', curso:'Infantil 5', sede:'infantil'},
+      'B5': null, 'B6': null,
+    }
+  },
+  'Víctor Fauré': {
+    'Lunes': {
+      'B1': {asig:'Educ. Emocional', curso:'Juvenil 7', sede:'juvenil'},
+      'B2': {asig:'Lenguaje', curso:'Juvenil 7', sede:'juvenil'},
+      'B3': {asig:'Matemáticas', curso:'Juvenil 8', sede:'juvenil'},
+      'B4': {asig:'Matemáticas', curso:'Juvenil 7', sede:'juvenil'},
+      'B5': null, 'B6': null,
+    },
+    'Martes': {
+      'B1': {asig:'Educ. Emocional', curso:'Juvenil 7', sede:'juvenil'},
+      'B2': null,
+      'B3': {asig:'Matemáticas', curso:'Juvenil 7', sede:'juvenil'},
+      'B4': {asig:'Matemáticas', curso:'Infantil 5', sede:'infantil'},
+      'B5': null, 'B6': null,
+    },
+    'Miércoles': {
+      'B1': {asig:'Educ. Emocional', curso:'Juvenil 7', sede:'juvenil'},
+      'B2': {asig:'Matemáticas', curso:'Infantil 6', sede:'infantil'},
+      'B3': {asig:'Lenguaje', curso:'Infantil 5', sede:'infantil'},
+      'B4': {asig:'Matemáticas', curso:'Juvenil 5', sede:'juvenil'},
+      'B5': null, 'B6': null,
+    },
+    'Jueves': {
+      'B1': {asig:'Educ. Emocional', curso:'Juvenil 7', sede:'juvenil'},
+      'B2': {asig:'Lenguaje', curso:'Juvenil 8', sede:'juvenil'},
+      'B3': {asig:'Matemáticas', curso:'Infantil 6', sede:'infantil'},
+      'B4': {asig:'Lenguaje', curso:'Infantil 5', sede:'infantil'},
+      'B5': null, 'B6': null,
+    },
+    'Viernes': {
+      'B1': {asig:'Educ. Emocional', curso:'Juvenil 7', sede:'juvenil'},
+      'B2': {asig:'Lenguaje', curso:'Juvenil 8', sede:'juvenil'},
+      'B3': {asig:'Matemáticas', curso:'Juvenil 8', sede:'juvenil'},
+      'B4': {asig:'Lenguaje', curso:'Juvenil 7', sede:'juvenil'},
+      'B5': null, 'B6': null,
+    }
+  },
+  'Sebastián Contreras': {
+    'Lunes': {
+      'B1': {asig:'Educ. Emocional', curso:'Zenith 3 y 4', sede:'juvenil'},
+      'B2': {asig:'Inglés', curso:'Infantil 6', sede:'infantil'},
+      'B3': null,
+      'B4': {asig:'Inglés', curso:'Zenith 3', sede:'juvenil'},
+      'B5': null,
+      'B6': {asig:'Inglés', curso:'Zenith 1', sede:'juvenil'},
+    },
+    'Martes': {
+      'B1': {asig:'Educ. Emocional', curso:'Zenith 3 y 4', sede:'juvenil'},
+      'B2': {asig:'Inglés', curso:'Infantil 6', sede:'infantil'},
+      'B3': {asig:'Inglés', curso:'Juvenil 8', sede:'juvenil'},
+      'B4': {asig:'Inglés', curso:'Zenith 4', sede:'juvenil'},
+      'B5': null,
+      'B6': null,
+    },
+    'Miércoles': {
+      'B1': {asig:'Educ. Emocional', curso:'Zenith 3 y 4', sede:'juvenil'},
+      'B2': {asig:'Inglés', curso:'Juvenil 8', sede:'juvenil'},
+      'B3': null,
+      'B4': {asig:'Inglés', curso:'Zenith 3 y 4', sede:'juvenil'},
+      'B5': {asig:'Inglés', curso:'Infantil 5', sede:'infantil'},
+      'B6': null,
+    },
+    'Jueves': {
+      'B1': {asig:'Educ. Emocional', curso:'Zenith 3 y 4', sede:'juvenil'},
+      'B2': {asig:'Inglés', curso:'Zenith 2', sede:'juvenil'},
+      'B3': null,
+      'B4': {asig:'Inglés', curso:'Juvenil 7', sede:'juvenil'},
+      'B5': {asig:'Inglés', curso:'Infantil 5', sede:'infantil'},
+      'B6': null,
+    },
+    'Viernes': {
+      'B1': {asig:'Educ. Emocional', curso:'Zenith 3 y 4', sede:'juvenil'},
+      'B2': {asig:'Inglés', curso:'Zenith 2', sede:'juvenil'},
+      'B3': {asig:'Inglés', curso:'Juvenil 7', sede:'juvenil'},
+      'B4': {asig:'Inglés', curso:'Zenith 1', sede:'juvenil'},
+      'B5': null, 'B6': null,
+    }
+  }
+};
+
+const TODOS_PROFESORES = Object.keys(HORARIOS);
+
+// Alias para normalizar nombres
+const ALIAS_PROFESORES = {
+  'lilly': 'Lillian Stuardo',
+  'lilli': 'Lillian Stuardo',
+  'lillian': 'Lillian Stuardo',
+};
+
+// Estado
+let currentUser = null;
+let profesoresData = {};
+let historial = [];
+let reemplazosActuales = [];
+let ausentesSeleccionados = []; // Lista de ausentes simultáneos
+
+// Inicializar datos de profesores
+TODOS_PROFESORES.forEach(p => {
+  profesoresData[p] = {
+    email: '',
+    whatsapp: '',
+    sms: '',
+    bloqueado: false,
+    motivoBloqueo: '',
+    totalReemplazos: 0,
+    historialCursos: {} // {dia+bloque+curso: count}
+  };
+});
+
+// ======================================================
+//  LOGIN
+// ======================================================
+function doLogin() {
+  const user = document.getElementById('login-user').value.toLowerCase().trim();
+  const pass = document.getElementById('login-pass').value;
+  const err = document.getElementById('login-error');
+
+  if (USUARIOS[user] && USUARIOS[user].pass === pass) {
+    currentUser = { id: user, nombre: USUARIOS[user].nombre };
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    document.getElementById('session-user').textContent = currentUser.nombre;
+    initApp();
+    err.style.display = 'none';
+  } else {
+    err.style.display = 'block';
+  }
+}
+
+function doLogout() {
+  currentUser = null;
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-user').value = '';
+  document.getElementById('login-pass').value = '';
+}
+
+document.getElementById('login-pass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+// ======================================================
+//  INIT
+// ======================================================
+function initApp() {
+  const hoy = new Date().toISOString().split('T')[0];
+  populateSelectorAusente();
+  renderAusentesTags();
+  initCalendario();
+  renderProfesores();
+  renderEstadisticas();
+  setTimeout(() => {
+    const d = document.getElementById('aus-desde');
+    const h = document.getElementById('aus-hasta');
+    if (d) d.value = hoy;
+    if (h) h.value = hoy;
+  }, 100);
+}
+
+function populateSelectorAusente() {
+  const sel = document.getElementById('sel-ausente');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">— Seleccionar —</option>';
+  TODOS_PROFESORES.forEach(p => {
+    if (ausentesSeleccionados.find(a => a.nombre === p)) return;
+    const opt = document.createElement('option');
+    opt.value = p;
+    opt.textContent = p + (profesoresData[p]?.bloqueado ? ' 🚫' : '');
+    sel.appendChild(opt);
+  });
+}
+
+// ausentesSeleccionados ahora es array de objetos {nombre, motivo, desde, hasta}
+function agregarAusente() {
+  const val = document.getElementById('sel-ausente').value;
+  const motivo = document.getElementById('sel-motivo').value;
+  const desde = document.getElementById('aus-desde').value;
+  const hasta = document.getElementById('aus-hasta').value;
+  if (!val) { notify('Selecciona un guía', 'error'); return; }
+  if (ausentesSeleccionados.find(a => a.nombre === val)) { notify('Ya está en la lista', 'info'); return; }
+  ausentesSeleccionados.push({ nombre: val, motivo, desde, hasta });
+  renderAusentesTags();
+  populateSelectorAusente();
+  // Set default dates to today if empty
+  const hoy = new Date().toISOString().split('T')[0];
+  document.getElementById('aus-desde').value = hoy;
+  document.getElementById('aus-hasta').value = hoy;
+}
+
+function quitarAusente(nombre) {
+  ausentesSeleccionados = ausentesSeleccionados.filter(a => a.nombre !== nombre);
+  renderAusentesTags();
+  populateSelectorAusente();
+}
+
+function renderAusentesTags() {
+  const cont = document.getElementById('ausentes-lista');
+  if (!cont) return;
+  if (ausentesSeleccionados.length === 0) {
+    cont.innerHTML = '<span style="font-size:12px;color:var(--gray-mid)">Ningún guía seleccionado aún</span>';
+    return;
+  }
+  cont.innerHTML = ausentesSeleccionados.map(a => {
+    const periodo = a.desde
+      ? (a.desde === a.hasta || !a.hasta)
+        ? formatFecha(a.desde)
+        : `${formatFecha(a.desde)} → ${formatFecha(a.hasta)}`
+      : 'Sin fecha';
+    const duracion = calcDuracion(a.desde, a.hasta);
+    return `<div class="ausente-tag" style="flex-direction:column;align-items:flex-start;border-radius:10px;padding:8px 12px;">
+      <div style="display:flex;align-items:center;gap:6px;width:100%;">
+        <span>👤 <strong>${a.nombre}</strong></span>
+        <button onclick="quitarAusente('${a.nombre}')" style="margin-left:auto;background:none;border:none;color:rgba(255,255,255,0.7);cursor:pointer;font-size:16px;line-height:1;">×</button>
+      </div>
+      <div style="font-size:11px;color:rgba(255,255,255,0.75);margin-top:3px;">
+        📋 ${a.motivo} · 📅 ${periodo} ${duracion ? `· <strong style="color:var(--gold-light)">${duracion}</strong>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function formatFecha(iso) {
+  if (!iso) return '';
+  const [y,m,d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+function calcDuracion(desde, hasta) {
+  if (!desde) return '';
+  const d1 = new Date(desde);
+  const d2 = hasta ? new Date(hasta) : d1;
+  const dias = Math.round((d2 - d1) / 86400000) + 1;
+  if (dias === 1) return '1 día';
+  const semanas = Math.floor(dias / 7);
+  const resto = dias % 7;
+  if (semanas === 0) return `${dias} días`;
+  if (resto === 0) return `${semanas} semana${semanas>1?'s':''}`;
+  return `${semanas} sem. ${resto} día${resto>1?'s':''}`;
+}
+
+// ======================================================
+//  TABS
+// ======================================================
+function showTab(tab) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('section-' + tab).classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+  if (tab === 'estadisticas') renderEstadisticas();
+  if (tab === 'historial') renderHistorial();
+  if (tab === 'profesores') renderProfesores();
+  if (tab === 'hoja') renderHojaDia();
+  if (tab === 'banco') renderBancoHoras();
+  if (tab === 'calendario') { poblarSelectProfe(); renderCalendarioAnual(); }
+}
+
+// ======================================================
+//  ALGORITMO DE REEMPLAZOS
+// ======================================================
+function calcularReemplazos() {
+  if (ausentesSeleccionados.length === 0) { notify('Selecciona al menos un guía ausente', 'error'); return; }
+
+  const diasDesdeCalendario = [...calState.diasSeleccionados].map(key => {
+    const [y,m,d] = key.split('-').map(Number);
+    const dow = new Date(y, m-1, d).getDay();
+    return MAP_DIA_NOMBRE[dow];
+  }).filter(Boolean);
+
+  const diasDesdeCheckboxes = [...document.querySelectorAll('#dias-grid input:checked')].map(c => c.value);
+  const diasUnicos = [...new Set([...diasDesdeCalendario, ...diasDesdeCheckboxes])];
+
+  if (diasUnicos.length === 0) { notify('Selecciona al menos un día', 'error'); return; }
+
+  const resultado = [];
+
+  diasUnicos.forEach(dia => {
+    BLOQUES.forEach(bloque => {
+      const bloqueIdx = BLOQUES.findIndex(b => b.id === bloque.id);
+
+      // Recopilar todos los bloques ausentes de este día+hora
+      const bloquesAusentes = [];
+      ausentesSeleccionados.forEach(ausenteObj => {
+        const ausente = ausenteObj.nombre;
+        const ausenteHorario = HORARIOS[ausente]?.[dia]?.[bloque.id];
+        if (!ausenteHorario) return;
+        if (!isReemplazable(ausenteHorario.asignatura + ' ' + ausenteHorario.curso)) return;
+        bloquesAusentes.push({ ausente, horario: ausenteHorario, ausenteObj });
+      });
+
+      if (bloquesAusentes.length === 0) return;
+
+      // Para cada ausente en este bloque, buscar candidatos
+      bloquesAusentes.forEach(({ ausente, horario: ausenteHorario, ausenteObj }) => {
+        const sedeCurso = ausenteHorario.sede || getSede(ausenteHorario.curso);
+        const candidatos = [];
+
+        TODOS_PROFESORES.forEach(prof => {
+          if (ausentesSeleccionados.find(a => a.nombre === prof)) return; // también ausente
+          if (profesoresData[prof].bloqueado) return;
+
+          const horarioProf = HORARIOS[prof]?.[dia]?.[bloque.id];
+          const enClase = horarioProf && isReemplazable(horarioProf.asignatura + ' ' + (horarioProf.curso || ''));
+          const enColaboracion = horarioProf && esColaboracion(horarioProf.asignatura);
+          if (enClase && !enColaboracion) return;
+
+          // Verificar contra lista validada: si el bloque tiene lista validada, usarla
+          const listaValidada = DISPONIBLES_VALIDADOS[dia]?.[bloque.id];
+          const estaEnListaValidada = listaValidada && listaValidada.length > 0
+            ? estaDisponibleValidado(prof, dia, bloque.id)
+            : true; // si no hay lista, confiar en el horario
+
+          if (listaValidada && listaValidada.length > 0 && !estaEnListaValidada) return;
+
+          // Sede: revisar bloques adyacentes
+          let sedeAntes = null, sedeDespues = null;
+          if (bloqueIdx > 0) {
+            const h = HORARIOS[prof]?.[dia]?.[BLOQUES[bloqueIdx-1].id];
+            if (h && h.sede) sedeAntes = h.sede;
+          }
+          if (bloqueIdx < BLOQUES.length-1) {
+            const h = HORARIOS[prof]?.[dia]?.[BLOQUES[bloqueIdx+1].id];
+            if (h && h.sede) sedeDespues = h.sede;
+          }
+          const sedeRef = sedeAntes || sedeDespues;
+          const advertenciaViaje = !!(sedeRef && sedeRef !== sedeCurso);
+
+          const vecesHoy = reemplazosActuales.filter(r =>
+            r.dia === dia && r.reemplazante === prof && r.curso === ausenteHorario.curso
+          ).length;
+
+          candidatos.push({
+            nombre: prof,
+            vecesHoy,
+            totalReemplazos: profesoresData[prof].totalReemplazos,
+            advertenciaViaje,
+            enColaboracion: !!enColaboracion,
+            sedeProf: sedeRef || 'libre',
+            horasDia: horasClaseDia(prof, dia),
+          });
+        });
+
+        candidatos.sort((a, b) => {
+          if (a.advertenciaViaje !== b.advertenciaViaje) return a.advertenciaViaje ? 1 : -1;
+          if (a.enColaboracion !== b.enColaboracion) return a.enColaboracion ? 1 : -1;
+          if (a.vecesHoy !== b.vecesHoy) return a.vecesHoy - b.vecesHoy;
+          if (a.totalReemplazos !== b.totalReemplazos) return a.totalReemplazos - b.totalReemplazos;
+          return Math.random() - 0.5;
+        });
+
+        resultado.push({
+          id: `r_${dia}_${bloque.id}_${ausente.replace(/ /g,'_')}_${Date.now()}`,
+          dia,
+          bloque,
+          ausenteProfe: ausente,
+          ausenteMotivo: ausenteObj.motivo || '',
+          ausenteDesde: ausenteObj.desde || '',
+          ausenteHasta: ausenteObj.hasta || '',
+          asignatura: ausenteHorario.asignatura,
+          curso: ausenteHorario.curso,
+          sede: sedeCurso,
+          candidatos: candidatos.slice(0, 3),
+          seleccionado: candidatos.length > 0 ? candidatos[0].nombre : null,
+          confirmado: false,
+          notificado: false,
+          sinCandidatos: candidatos.length === 0,
+          fusiones: buscarFusiones(ausenteHorario.curso, ausenteHorario.asignatura, sedeCurso, dia, bloque.id),
+        });
+      });
+
+      // Si hay 2+ bloques ausentes en el mismo bloque horario sin candidatos → sugerir fusión
+      if (bloquesAusentes.length >= 2) {
+        // Detectar si alguno quedó sin candidatos
+        const sinProfe = bloquesAusentes.filter(b => {
+          const r = resultado.find(r => r.dia === dia && r.bloque.id === bloque.id && r.ausenteProfe === b.ausente);
+          return r && r.candidatos.length === 0;
+        });
+        if (sinProfe.length > 0 || bloquesAusentes.length >= 2) {
+          // Marcar sugerencia de fusión para este bloque
+          bloquesAusentes.forEach(b => {
+            const r = resultado.find(r => r.dia === dia && r.bloque.id === bloque.id && r.ausenteProfe === b.ausente);
+            if (r) {
+              r.multipleAusentes = bloquesAusentes.map(x => ({
+                ausente: x.ausente,
+                asignatura: x.horario.asignatura,
+                curso: x.horario.curso,
+                sede: x.horario.sede,
+              }));
+            }
+          });
+        }
+      }
+    });
+  });
+
+  reemplazosActuales = resultado;
+  renderResultadoReemplazos();
+}
+
+
+function renderResultadoReemplazos() {
+  const cont = document.getElementById('resultado-reemplazos');
+  if (reemplazosActuales.length === 0) {
+    cont.innerHTML = `<div class="card"><div class="empty-state"><div class="empty-icon">✅</div><p>No hay clases reemplazables para los días seleccionados.<br>Los bloques de colaboración, almuerzo y recreos no se reemplazan.</p></div></div>`;
+    return;
+  }
+
+  const diasUsados = [...new Set(reemplazosActuales.map(r => r.dia))];
+
+  let html = '';
+  const pendientes = reemplazosActuales.filter(r => !r.confirmado).length;
+  const confirmados = reemplazosActuales.filter(r => r.confirmado).length;
+
+  html += `<div class="highlight-box">
+    <strong>📋 ${reemplazosActuales.length} bloques a reemplazar</strong> —
+    ${pendientes} pendientes · ${confirmados} confirmados
+    <span style="color:var(--gray-mid);font-size:12px;margin-left:8px;">Puedes confirmar solo los que necesites ahora y dejar el resto pendiente.</span>
+    ${confirmados > 0 ? `<button class="btn btn-gold btn-sm" style="margin-left:12px;" onclick="notificarTodos()">📨 Notificar todos confirmados</button>` : ''}
+  </div>`;
+
+  diasUsados.forEach(dia => {
+    const bloquesDia = reemplazosActuales.filter(r => r.dia === dia);
+    html += `<div class="card"><div class="card-title">📅 ${dia}</div><div class="reemplazos-grid">`;
+
+    bloquesDia.forEach(r => {
+      const sedeBadge = r.sede === 'infantil'
+        ? '<span class="badge badge-infantil">Sede Infantil</span>'
+        : r.sede === 'juvenil'
+        ? '<span class="badge badge-juvenil">Sede Juvenil</span>'
+        : '';
+
+      // Sugerencia de fusión si hay múltiples ausentes en el mismo bloque
+      let fusionHtml = '';
+      if (r.multipleAusentes && r.multipleAusentes.length >= 2) {
+        const mismaSede = r.multipleAusentes.every(x => x.sede === r.multipleAusentes[0].sede);
+        fusionHtml = `<div class="fusion-card">
+          <strong>💡 Posible fusión de cursos</strong>
+          <p>En este bloque faltan ${r.multipleAusentes.length} guías simultáneamente. Si no hay reemplazante disponible, considera unir los cursos:</p>
+          <ul style="margin:6px 0 0 16px;font-size:12px;color:#7D5A00;">
+            ${r.multipleAusentes.map(x => `<li><strong>${x.curso}</strong> (${x.asignatura}) — ${x.ausente}</li>`).join('')}
+          </ul>
+          ${mismaSede ? '<p style="margin-top:6px;">✅ Todos están en la <strong>misma sede</strong> — fusión viable.</p>' : '<p style="margin-top:6px;">⚠️ Cursos en <strong>sedes distintas</strong> — fusión requiere trasladar un grupo.</p>'}
+        </div>`;
+      }
+
+      html += `<div class="bloque-card">
+        <div class="bloque-header" style="background:${r.confirmado ? 'var(--green)' : 'var(--charcoal)'}">
+          <div>
+            <div class="bloque-header-info">🕐 ${r.bloque.hora} · ${r.asignatura} · 👥 ${r.curso}</div>
+            <div class="bloque-header-curso">
+              Ausente: <strong style="color:rgba(255,255,255,0.9)">${r.ausenteProfe}</strong>
+              ${r.ausenteMotivo ? `· ${r.ausenteMotivo}` : ''}
+              ${r.ausenteDesde ? `· 📅 ${formatFecha(r.ausenteDesde)}${r.ausenteHasta && r.ausenteHasta !== r.ausenteDesde ? ' → ' + formatFecha(r.ausenteHasta) : ''}` : ''}
+              ${sedeBadge}
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+            ${r.confirmado ? '<span class="badge badge-confirmado">✅ Confirmado</span>' : '<span class="badge badge-pendiente">⏳ Pendiente</span>'}
+          </div>
+        </div>
+        <div class="bloque-body">
+        ${fusionHtml}`;
+
+      if (r.candidatos.length === 0) {
+        html += `<div class="no-candidatos">⚠️ Sin candidatos disponibles. Ver opciones de fusión abajo.</div>`;
+      } else {
+        html += `<div class="candidato-list">`;
+        r.candidatos.forEach((c, i) => {
+          const isSelected = r.seleccionado === c.nombre;
+          const isConfirmed = r.confirmado && isSelected;
+          const nivelAlerta = getNivelAlerta(c.nombre);
+          const alertaBadgeInline = nivelAlerta === 'sobrecarga'
+            ? `<span class="badge badge-sobrecarga" style="margin-left:4px;">🔴 Sobrecarga</span>`
+            : nivelAlerta === 'atencion'
+            ? `<span class="badge badge-atencion" style="margin-left:4px;">🟡 Atención</span>`
+            : '';
+          html += `<div class="candidato-item ${isSelected ? (isConfirmed ? 'confirmed' : 'selected') : ''}" style="${nivelAlerta === 'sobrecarga' ? 'border-color:#E74C3C;' : nivelAlerta === 'atencion' ? 'border-color:var(--gold);' : ''}">
+            <div class="candidato-rank" style="background:${i===0?'var(--terracotta)':i===1?'var(--gold)':'var(--sage)'}">${i+1}</div>
+            <div class="candidato-info">
+              <div class="candidato-name">${c.nombre} ${alertaBadgeInline}</div>
+              <div class="candidato-meta">
+                ${c.vecesHoy > 0 ? `⚠️ Ya con ${r.curso} hoy (${c.vecesHoy}x)` : '✅ No ha tenido este curso hoy'}
+                · <strong>${c.horasDia} bloques</strong> de clase hoy
+                · ${c.totalReemplazos} reemplazos totales · <strong>${getReemplazosEstaSemana(c.nombre)} esta semana</strong>
+                ${c.enColaboracion ? `· <span style="color:#8E44AD;font-weight:600;">📝 En colaboración</span>` : ''}
+                ${c.advertenciaViaje ? `· <span style="color:var(--terracotta);font-weight:600;">🚶 Viene de sede ${c.sedeProf} (~12 min)</span>` : `· <span style="color:var(--green)">📍 En sede ${r.sede}</span>`}
+              </div>
+            </div>
+            <div class="candidato-actions">
+              ${!r.confirmado ? `<button class="btn btn-secondary btn-sm" onclick="seleccionarCandidato('${r.id}','${c.nombre}')">Seleccionar</button>` : ''}
+            </div>
+          </div>`;
+        });
+        html += `</div>`;
+
+        if (!r.confirmado) {
+          const labelConfirmar = r.esFusion
+            ? `✅ Confirmar fusión con ${r.fusionDetalle?.cursoDestino} (${r.seleccionado})`
+            : `✅ Confirmar a ${r.seleccionado}`;
+          html += `<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-success btn-sm" onclick="confirmarReemplazo('${r.id}')">${labelConfirmar}</button>
+            <button class="btn btn-secondary btn-sm" onclick="editarSeleccion('${r.id}')">✏️ Cambiar</button>
+          </div>`;
+        } else {
+          html += `<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+            ${!r.notificado ? `<button class="btn btn-gold btn-sm" onclick="notificarReemplazo('${r.id}')">📨 Notificar a ${r.seleccionado}</button>` : '<span style="color:var(--green);font-size:12px;">✅ Notificado</span>'}
+            <button class="btn btn-secondary btn-sm" onclick="abrirVistaProfe('${r.id}')">👁 Vista del guía</button>
+          </div>`;
+        }
+      }
+
+      // SECCIÓN DE FUSIONES
+      if (r.fusiones && r.fusiones.length > 0 && !r.confirmado) {
+        const pnivSim = r.fusiones.filter(f => f.tipoFusion === 'nivel_similar');
+        const pgen    = r.fusiones.filter(f => f.tipoFusion === 'generica');
+        html += `<div style="margin-top:12px;">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--gray-mid);margin-bottom:6px;">💡 Opciones de fusión de curso</div>`;
+
+        if (pnivSim.length > 0) {
+          html += `<div style="font-size:11px;color:#7D5A00;font-weight:600;margin-bottom:4px;">Nivel similar (recomendado):</div>`;
+          pnivSim.forEach(f => {
+            html += `<div style="background:#FFF8E1;border:1px solid var(--gold);border-radius:6px;padding:7px 10px;font-size:12px;margin-bottom:4px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <div>
+                <strong>${r.curso}</strong> se une a <strong>${f.curso}</strong> con <strong>${f.profe}</strong>
+                <span style="color:var(--gray-mid)"> · ${f.asignatura}</span>
+                <span class="badge badge-${f.sede}" style="margin-left:4px;">${f.sede}</span>
+              </div>
+              <button class="btn btn-gold btn-sm" onclick="seleccionarFusion('${r.id}','${f.profe}','${f.curso}','${f.asignatura}')">Seleccionar</button>
+            </div>`;
+          });
+        }
+
+        if (pgen.length > 0) {
+          html += `<div style="font-size:11px;color:#7D5A00;font-weight:600;margin:6px 0 4px;">Asignatura genérica (viable entre niveles):</div>`;
+          pgen.slice(0,3).forEach(f => {
+            html += `<div style="background:#F9F0FF;border:1px solid #C39BD3;border-radius:6px;padding:7px 10px;font-size:12px;margin-bottom:4px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <div>
+                <strong>${r.curso}</strong> se une a <strong>${f.curso}</strong> con <strong>${f.profe}</strong>
+                <span style="color:var(--gray-mid)"> · ${f.asignatura}</span>
+                <span class="badge badge-${f.sede}" style="margin-left:4px;">${f.sede}</span>
+              </div>
+              <button class="btn btn-secondary btn-sm" onclick="seleccionarFusion('${r.id}','${f.profe}','${f.curso}','${f.asignatura}')">Seleccionar</button>
+            </div>`;
+          });
+        }
+
+        if (pnivSim.length === 0 && pgen.length === 0) {
+          html += `<div class="no-candidatos" style="margin-top:0;">Sin opciones de fusión disponibles en esta sede.</div>`;
+        }
+
+        html += `</div>`;
+      } else if (!r.confirmado && (!r.fusiones || r.fusiones.length === 0) && r.candidatos.length === 0) {
+        html += `<div style="margin-top:8px;font-size:12px;color:var(--red);">⛔ Sin reemplazante ni fusión posible. Coordinar manualmente.</div>`;
+      }
+
+      html += `</div></div>`;
+    });
+
+    html += `</div></div>`;
+  });
+
+  cont.innerHTML = html;
+}
+
+function seleccionarCandidato(id, nombre) {
+  const r = reemplazosActuales.find(x => x.id === id);
+  if (r) { r.seleccionado = nombre; r.esFusion = false; renderResultadoReemplazos(); }
+}
+
+function seleccionarFusion(id, profe, cursoDestino, asignatura) {
+  const r = reemplazosActuales.find(x => x.id === id);
+  if (!r) return;
+  r.seleccionado = profe;
+  r.esFusion = true;
+  r.fusionDetalle = { cursoDestino, asignatura };
+  renderResultadoReemplazos();
+}
+
+function editarSeleccion(id) {
+  // ya está renderizado con botones de seleccionar
+}
+
+function confirmarReemplazo(id) {
+  const r = reemplazosActuales.find(x => x.id === id);
+  if (!r || !r.seleccionado) { notify('Selecciona un candidato primero', 'error'); return; }
+  r.confirmado = true;
+  profesoresData[r.seleccionado].totalReemplazos++;
+
+  historial.push({
+    fecha: new Date().toLocaleDateString('es-CL'),
+    hora: new Date().toLocaleTimeString('es-CL', {hour:'2-digit',minute:'2-digit'}),
+    ausenteProfe: r.ausenteProfe,
+    reemplazante: r.seleccionado,
+    dia: r.dia,
+    bloque: r.bloque.hora,
+    asignatura: r.asignatura,
+    curso: r.curso,
+    sede: r.sede,
+    confirmadoPor: currentUser.nombre,
+    notificado: false,
+    id: r.id,
+    esFusion: !!r.esFusion,
+    fusionCurso: r.fusionDetalle?.cursoDestino || '',
+  });
+
+  notify(`✅ Reemplazo confirmado`, `${r.seleccionado} reemplazará ${r.asignatura} – ${r.curso}`);
+
+  // Alerta de sobrecarga al confirmar
+  const nivelTrasConfirmar = getNivelAlerta(r.seleccionado);
+  if (nivelTrasConfirmar === 'sobrecarga') {
+    setTimeout(() => notify(
+      `🔴 Sobrecarga: ${r.seleccionado}`,
+      `Lleva ${getReemplazosEstaSemana(r.seleccionado)} reemplazos esta semana. Considera redistribuir.`,
+      'error'
+    ), 600);
+  } else if (nivelTrasConfirmar === 'atencion') {
+    setTimeout(() => notify(
+      `🟡 Atención: ${r.seleccionado}`,
+      `Lleva ${getReemplazosEstaSemana(r.seleccionado)} reemplazos esta semana.`,
+      'info'
+    ), 600);
+  }
+
+  renderResultadoReemplazos();
+  renderEstadisticas();
+}
+
+function notificarReemplazo(id) {
+  const r = reemplazosActuales.find(x => x.id === id);
+  if (!r) return;
+  r.notificado = true;
+  const h = historial.find(x => x.id === id);
+  if (h) h.notificado = true;
+
+  const profe = profesoresData[r.seleccionado];
+  const msg = `Hola ${r.seleccionado}, tienes un reemplazo asignado:\n📅 ${r.dia} · 🕐 ${r.bloque.hora}\n📚 ${r.asignatura} · 👥 ${r.curso}`;
+
+  // Simular envío
+  let canales = [];
+  if (profe.email) canales.push('Email');
+  if (profe.whatsapp) canales.push('WhatsApp');
+  if (profe.sms) canales.push('SMS');
+
+  if (canales.length === 0) {
+    notify('Sin datos de contacto', `Agrega contacto de ${r.seleccionado} en la sección Profesores`, 'info');
+  } else {
+    notify(`📨 Notificación enviada`, `${canales.join(', ')} → ${r.seleccionado}`);
+  }
+
+  renderResultadoReemplazos();
+  renderHistorial();
+}
+
+function notificarTodos() {
+  const confirmados = reemplazosActuales.filter(r => r.confirmado && !r.notificado);
+  if (confirmados.length === 0) { notify('No hay notificaciones pendientes', '', 'info'); return; }
+  confirmados.forEach(r => notificarReemplazo(r.id));
+}
+
+// ======================================================
+//  HISTORIAL
+// ======================================================
+function renderHistorial() {
+  const cont = document.getElementById('historial-content');
+  if (historial.length === 0) {
+    cont.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><p>No hay reemplazos confirmados aún.</p></div>`;
+    return;
+  }
+
+  let html = `<table class="historial-table">
+    <thead><tr>
+      <th>Fecha</th><th>Día</th><th>Horario</th><th>Guía Ausente</th>
+      <th>Reemplazante</th><th>Asignatura</th><th>Curso</th><th>Sede</th>
+      <th>Confirmado por</th><th>Notificado</th><th>Vista</th>
+    </tr></thead><tbody>`;
+
+  [...historial].reverse().forEach(h => {
+    html += `<tr>
+      <td>${h.fecha}<br><span style="font-size:10px;color:var(--gray-mid)">${h.hora}</span></td>
+      <td>${h.dia}</td>
+      <td>${h.bloque}</td>
+      <td style="color:var(--red)">${h.ausenteProfe}</td>
+      <td style="font-weight:600;color:var(--green)">${h.reemplazante}${h.esFusion ? ` <span class="badge badge-pendiente" style="background:#FFF8E1;color:#7D5A00;">Fusión c/${h.fusionCurso}</span>` : ''}</td>
+      <td>${h.asignatura}</td>
+      <td>${h.curso}</td>
+      <td><span class="badge ${h.sede==='infantil'?'badge-infantil':'badge-juvenil'}">${h.sede}</span></td>
+      <td>${h.confirmadoPor}</td>
+      <td>${h.notificado ? '✅' : '⏳'}</td>
+      <td><button class="btn btn-secondary btn-sm" onclick="abrirVistaProfePorHistorial('${h.id}')">👁 Ver</button></td>
+    </tr>`;
+  });
+
+  html += `</tbody></table>`;
+  cont.innerHTML = html;
+}
+
+function exportarHistorial() {
+  if (historial.length === 0) { notify('No hay datos para exportar', '', 'info'); return; }
+  const rows = [['Fecha','Hora','Día','Horario','Ausente','Reemplazante','Asignatura','Curso','Sede','Confirmado por','Notificado']];
+  historial.forEach(h => rows.push([h.fecha,h.hora,h.dia,h.bloque,h.ausenteProfe,h.reemplazante,h.asignatura,h.curso,h.sede,h.confirmadoPor,h.notificado?'Sí':'No']));
+  const csv = rows.map(r => r.map(v => `"${v}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,\uFEFF' + encodeURIComponent(csv);
+  a.download = 'historial_reemplazos.csv';
+  a.click();
+  notify('Historial exportado', 'CSV descargado', 'info');
+}
+
+// ======================================================
+//  PROFESORES
+// ======================================================
+function renderProfesores() {
+  const grid = document.getElementById('profesores-grid');
+  let html = '';
+
+  TODOS_PROFESORES.forEach(p => {
+    const d = profesoresData[p];
+    const nivel = getNivelAlerta(p);
+    const alertaBadgeProfe = nivel === 'sobrecarga'
+      ? '<span class="badge badge-sobrecarga" style="margin-left:6px;">🔴 Sobrecarga</span>'
+      : nivel === 'atencion'
+      ? '<span class="badge badge-atencion" style="margin-left:6px;">🟡 Atención</span>'
+      : '';
+    html += `<div class="profesor-card ${d.bloqueado ? 'blocked' : nivel === 'sobrecarga' ? 'sobrecarga-card' : ''}">
+      <div class="profesor-badge">
+        ${d.bloqueado ? '<span class="badge badge-blocked">🚫 Bloqueado</span>' : '<span class="badge badge-libre">✅ Activo</span>'}
+      </div>
+      <div class="profesor-name">${p} ${alertaBadgeProfe}</div>
+      <div class="profesor-info">
+        📧 ${d.email || '<span style="color:var(--gray-mid)">Sin email</span>'}<br>
+        📱 ${d.whatsapp || '<span style="color:var(--gray-mid)">Sin WhatsApp</span>'}<br>
+        📞 ${d.sms || '<span style="color:var(--gray-mid)">Sin teléfono</span>'}<br>
+        🔄 Reemplazos totales: <strong>${d.totalReemplazos}</strong>
+        · Esta semana: <strong>${getReemplazosEstaSemana(p)}</strong>
+      </div>
+      ${d.bloqueado ? `<div class="block-reason">Motivo: ${d.motivoBloqueo || 'No especificado'}</div>` : ''}
+      <div class="profesor-actions">
+        <button class="btn btn-secondary btn-sm" onclick="abrirContacto('${p}')">✏️ Contacto</button>
+        ${d.bloqueado
+          ? `<button class="btn btn-success btn-sm" onclick="desbloquear('${p}')">🔓 Desbloquear</button>`
+          : `<button class="btn btn-danger btn-sm" onclick="abrirBloqueo('${p}')">🚫 Bloquear</button>`
+        }
+      </div>
+    </div>`;
+  });
+
+  grid.innerHTML = html;
+}
+
+function abrirContacto(nombre) {
+  const d = profesoresData[nombre];
+  document.getElementById('modal-profe-id').value = nombre;
+  document.getElementById('modal-email').value = d.email;
+  document.getElementById('modal-wa').value = d.whatsapp;
+  document.getElementById('modal-sms').value = d.sms;
+  document.getElementById('modal-contacto').classList.add('open');
+}
+
+function guardarContacto() {
+  const nombre = document.getElementById('modal-profe-id').value;
+  profesoresData[nombre].email = document.getElementById('modal-email').value;
+  profesoresData[nombre].whatsapp = document.getElementById('modal-wa').value;
+  profesoresData[nombre].sms = document.getElementById('modal-sms').value;
+  closeModal('modal-contacto');
+  renderProfesores();
+  notify('Contacto actualizado', nombre);
+}
+
+function abrirBloqueo(nombre) {
+  document.getElementById('modal-bloqueo-id').value = nombre;
+  document.getElementById('modal-bloqueo-title').textContent = `Bloquear a ${nombre}`;
+  document.getElementById('modal-bloqueo-btn').textContent = 'Confirmar bloqueo';
+  document.getElementById('modal-bloqueo-btn').className = 'btn btn-danger';
+  document.getElementById('modal-reason-group').style.display = 'block';
+  document.getElementById('modal-reason').value = '';
+  document.getElementById('modal-bloqueo').classList.add('open');
+}
+
+function confirmarBloqueo() {
+  const nombre = document.getElementById('modal-bloqueo-id').value;
+  profesoresData[nombre].bloqueado = true;
+  profesoresData[nombre].motivoBloqueo = document.getElementById('modal-reason').value;
+  closeModal('modal-bloqueo');
+  renderProfesores();
+  populateSelectorAusente();
+  notify('Guía bloqueado', `${nombre} no recibirá reemplazos`, 'info');
+}
+
+function desbloquear(nombre) {
+  profesoresData[nombre].bloqueado = false;
+  profesoresData[nombre].motivoBloqueo = '';
+  renderProfesores();
+  populateSelectorAusente();
+  notify('Guía desbloqueado', nombre);
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+// ======================================================
+//  ESTADÍSTICAS
+// ======================================================
+// ======================================================
+//  SOBRECARGA
+// ======================================================
+const UMBRAL_ATENCION  = 3; // amarillo: 3 reemplazos en la semana
+const UMBRAL_SOBRECARGA = 5; // rojo: 5+ reemplazos en la semana
+
+function getReemplazosEstaSemana(prof) {
+  const hoy = new Date();
+  const lunes = new Date(hoy);
+  lunes.setDate(hoy.getDate() - ((hoy.getDay() + 6) % 7)); // lunes de esta semana
+  lunes.setHours(0,0,0,0);
+  const viernes = new Date(lunes);
+  viernes.setDate(lunes.getDate() + 4);
+  viernes.setHours(23,59,59,999);
+
+  return historial.filter(h => {
+    if (h.reemplazante !== prof) return false;
+    const [d,m,y] = h.fecha.split('/').map(Number);
+    const fecha = new Date(y, m-1, d);
+    return fecha >= lunes && fecha <= viernes;
+  }).length;
+}
+
+function getNivelAlerta(prof) {
+  const semana = getReemplazosEstaSemana(prof);
+  const total = profesoresData[prof].totalReemplazos;
+  if (semana >= UMBRAL_SOBRECARGA) return 'sobrecarga';
+  if (semana >= UMBRAL_ATENCION)   return 'atencion';
+  if (total >= UMBRAL_SOBRECARGA * 3) return 'atencion'; // carga histórica alta
+  return null;
+}
+
+function renderSobrecargaPanel() {
+  const panel = document.getElementById('sobrecarga-panel');
+  if (!panel) return;
+
+  const sobrecargados = TODOS_PROFESORES.filter(p => getNivelAlerta(p) === 'sobrecarga');
+  const enAtencion    = TODOS_PROFESORES.filter(p => getNivelAlerta(p) === 'atencion');
+
+  if (sobrecargados.length === 0 && enAtencion.length === 0) {
+    panel.innerHTML = `<div style="background:#E8F8EE;border:2px solid var(--green);border-radius:var(--radius-sm);padding:12px 16px;margin-bottom:16px;font-size:13px;color:var(--green);">
+      ✅ <strong>Carga equilibrada</strong> — ningún guía supera el umbral de reemplazos esta semana.
+    </div>`;
+    return;
+  }
+
+  let html = `<div class="alerta-sobrecarga"><div class="alerta-title">⚠️ Alertas de carga esta semana</div>`;
+
+  sobrecargados.forEach(p => {
+    const sem = getReemplazosEstaSemana(p);
+    const tot = profesoresData[p].totalReemplazos;
+    html += `<div class="alerta-item">
+      <span style="font-size:18px;">🔴</span>
+      <div style="flex:1;">
+        <strong>${p}</strong> — <span style="color:var(--red);">${sem} reemplazos esta semana</span>
+        <span style="color:var(--gray-mid);"> · ${tot} totales</span>
+      </div>
+      <span class="badge badge-sobrecarga">Sobrecarga</span>
+    </div>`;
+  });
+
+  enAtencion.forEach(p => {
+    const sem = getReemplazosEstaSemana(p);
+    const tot = profesoresData[p].totalReemplazos;
+    html += `<div class="alerta-item atencion">
+      <span style="font-size:18px;">🟡</span>
+      <div style="flex:1;">
+        <strong>${p}</strong> — <span style="color:#856404;">${sem} reemplazos esta semana</span>
+        <span style="color:var(--gray-mid);"> · ${tot} totales</span>
+      </div>
+      <span class="badge badge-atencion">Atención</span>
+    </div>`;
+  });
+
+  html += `<div style="font-size:11px;color:var(--gray-mid);margin-top:8px;">
+    🟡 Atención: ${UMBRAL_ATENCION}+ reemplazos esta semana &nbsp;·&nbsp; 🔴 Sobrecarga: ${UMBRAL_SOBRECARGA}+ reemplazos esta semana
+  </div></div>`;
+
+  panel.innerHTML = html;
+}
+
+function renderEstadisticas() {
+  const statsRow = document.getElementById('stats-row');
+  const statsBars = document.getElementById('stats-bars');
+
+  renderSobrecargaPanel();
+
+  const total = historial.length;
+  const guiasConReemp = new Set(historial.map(h => h.reemplazante)).size;
+  const maxCarga = TODOS_PROFESORES.reduce((acc, p) => {
+    const c = profesoresData[p].totalReemplazos;
+    return c > acc.c ? {n: p, c} : acc;
+  }, {n: '', c: 0});
+  const sobrecargados = TODOS_PROFESORES.filter(p => getNivelAlerta(p) === 'sobrecarga').length;
+
+  statsRow.innerHTML = `
+    <div class="stat-card"><div class="stat-num">${total}</div><div class="stat-label">Reemplazos Totales</div></div>
+    <div class="stat-card" style="border-top-color:var(--sage)"><div class="stat-num" style="color:var(--sage)">${TODOS_PROFESORES.length}</div><div class="stat-label">Guías en Sistema</div></div>
+    <div class="stat-card" style="border-top-color:var(--gold)"><div class="stat-num" style="color:var(--gold)">${guiasConReemp}</div><div class="stat-label">Guías con Reemplazos</div></div>
+    <div class="stat-card" style="border-top-color:var(--red)"><div class="stat-num" style="color:var(--red)">${sobrecargados}</div><div class="stat-label">En Sobrecarga</div></div>
+  `;
+
+  const maxVal = Math.max(...TODOS_PROFESORES.map(p => profesoresData[p].totalReemplazos), 1);
+  let barsHtml = '';
+  const sorted = [...TODOS_PROFESORES].sort((a, b) => profesoresData[b].totalReemplazos - profesoresData[a].totalReemplazos);
+
+  sorted.forEach(p => {
+    const n = profesoresData[p].totalReemplazos;
+    const sem = getReemplazosEstaSemana(p);
+    const nivel = getNivelAlerta(p);
+    const pct = (n / maxVal * 100).toFixed(1);
+    const color = nivel === 'sobrecarga' ? 'var(--red)' : nivel === 'atencion' ? 'var(--gold)' : 'linear-gradient(90deg,var(--terracotta),var(--gold))';
+    const alertaBadge = nivel === 'sobrecarga'
+      ? `<span class="badge badge-sobrecarga" style="margin-left:6px;">🔴 Sobrecarga</span>`
+      : nivel === 'atencion'
+      ? `<span class="badge badge-atencion" style="margin-left:6px;">🟡 Atención</span>`
+      : '';
+    barsHtml += `<div style="margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:5px;">
+        <span style="font-weight:600">${p} ${alertaBadge}</span>
+        <span style="color:var(--gray-mid);">${n} totales · <strong style="color:${nivel?'inherit':'var(--gray-mid)'};">${sem} esta semana</strong></span>
+      </div>
+      <div style="background:var(--gray-pale);border-radius:6px;height:10px;overflow:hidden;">
+        <div style="background:${n===0?'var(--gray-light)':color};width:${pct}%;height:100%;border-radius:6px;transition:width 0.5s;"></div>
+      </div>
+    </div>`;
+  });
+
+  statsBars.innerHTML = barsHtml || '<div class="empty-state"><p>Sin datos de reemplazos aún</p></div>';
+}
+
+// ======================================================
+//  NOTIFICACIONES
+// ======================================================
+function notify(titulo, desc = '', tipo = 'success') {
+  const panel = document.getElementById('notif-panel');
+  const n = document.createElement('div');
+  n.className = `notif ${tipo === 'error' ? 'error' : tipo === 'info' ? 'info' : ''}`;
+  n.innerHTML = `<strong>${titulo}</strong>${desc ? `<span>${desc}</span>` : ''}`;
+  panel.appendChild(n);
+  setTimeout(() => n.remove(), 4200);
+}
+
+// ======================================================
+//  CALENDARIO
+// ======================================================
+const NOMBRES_MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const NOMBRES_DIAS_SEMANA = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const MAP_DIA_NOMBRE = {1:'Lunes',2:'Martes',3:'Miércoles',4:'Jueves',5:'Viernes'};
+
+let calState = {
+  mesesVisibles: 1,
+  mesBase: new Date().getMonth(),
+  anioBase: new Date().getFullYear(),
+  diasSeleccionados: new Set(), // strings "YYYY-MM-DD"
+};
+
+function initCalendario() {
+  const cont = document.getElementById('calendario-container');
+  cont.innerHTML = `
+    <div class="num-meses">
+      <label>Meses a mostrar:</label>
+      <select onchange="calState.mesesVisibles=parseInt(this.value);renderCalendario()">
+        <option value="1">1 mes</option>
+        <option value="2">2 meses</option>
+        <option value="3">3 meses</option>
+      </select>
+    </div>
+    <div id="cal-meses" class="cal-wrapper"></div>
+  `;
+  renderCalendario();
+}
+
+function renderCalendario() {
+  const cont = document.getElementById('cal-meses');
+  if (!cont) return;
+  cont.innerHTML = '';
+  for (let m = 0; m < calState.mesesVisibles; m++) {
+    let mes = calState.mesBase + m;
+    let anio = calState.anioBase;
+    if (mes > 11) { mes -= 12; anio++; }
+    cont.appendChild(renderMes(anio, mes, m));
+  }
+  actualizarResumen();
+}
+
+function renderMes(anio, mes, idx) {
+  const div = document.createElement('div');
+  div.className = 'cal-month';
+  const primerDia = new Date(anio, mes, 1).getDay();
+  const diasEnMes = new Date(anio, mes + 1, 0).getDate();
+  const hoy = new Date();
+  hoy.setHours(0,0,0,0);
+
+  let html = `<div class="cal-header">
+    <button class="cal-nav" onclick="calNavegar(-1)" title="Mes anterior">‹</button>
+    <span>${NOMBRES_MESES[mes]} ${anio}</span>
+    <button class="cal-nav" onclick="calNavegar(1)" title="Mes siguiente">›</button>
+  </div>
+  <div class="cal-grid">
+    ${NOMBRES_DIAS_SEMANA.map(d=>`<div class="cal-dow">${d}</div>`).join('')}`;
+
+  // Celdas vacías al inicio
+  for (let i = 0; i < primerDia; i++) html += `<div class="cal-empty"></div>`;
+
+  for (let d = 1; d <= diasEnMes; d++) {
+    const fecha = new Date(anio, mes, d);
+    fecha.setHours(0,0,0,0);
+    const diaSemana = fecha.getDay(); // 0=Dom, 6=Sab
+    const key = `${anio}-${String(mes+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const esFinSemana = diaSemana === 0 || diaSemana === 6;
+    const esPasado = fecha < hoy;
+    const esSeleccionado = calState.diasSeleccionados.has(key);
+    const esHoy = fecha.getTime() === hoy.getTime();
+
+    let cls = 'cal-day';
+    if (esFinSemana) cls += ' cal-weekend';
+    else if (esPasado) cls += ' cal-past';
+    else if (esSeleccionado) cls += ' cal-selected';
+    if (esHoy) cls += ' cal-today';
+
+    const onclick = (!esFinSemana && !esPasado) ? `onclick="toggleDia('${key}')"` : '';
+    html += `<div class="${cls}" ${onclick} title="${key}">${d}</div>`;
+  }
+
+  html += `</div>`;
+  div.innerHTML = html;
+  return div;
+}
+
+function calNavegar(dir) {
+  calState.mesBase += dir;
+  if (calState.mesBase > 11) { calState.mesBase = 0; calState.anioBase++; }
+  if (calState.mesBase < 0) { calState.mesBase = 11; calState.anioBase--; }
+  renderCalendario();
+}
+
+function toggleDia(key) {
+  if (calState.diasSeleccionados.has(key)) {
+    calState.diasSeleccionados.delete(key);
+  } else {
+    calState.diasSeleccionados.add(key);
+  }
+  renderCalendario();
+  // Sincronizar checkboxes de días de semana
+  sincronizarCheckboxes();
+}
+
+function sincronizarCheckboxes() {
+  // Determinar qué días de semana están en la selección
+  const diasSemana = new Set();
+  calState.diasSeleccionados.forEach(key => {
+    const [y,m,d] = key.split('-').map(Number);
+    const dow = new Date(y, m-1, d).getDay();
+    if (MAP_DIA_NOMBRE[dow]) diasSemana.add(MAP_DIA_NOMBRE[dow]);
+  });
+  document.querySelectorAll('#dias-grid input[type=checkbox]').forEach(cb => {
+    // No sincronizamos en reversa para no confundir — los checkboxes son modo rápido
+  });
+}
+
+function actualizarResumen() {
+  const res = document.getElementById('dias-seleccionados-resumen');
+  if (!res) return;
+  const dias = [...calState.diasSeleccionados].sort();
+  if (dias.length === 0) {
+    res.textContent = 'Ningún día seleccionado';
+    res.style.color = 'var(--gray-mid)';
+  } else {
+    res.innerHTML = dias.map(k => {
+      const [y,m,d] = k.split('-').map(Number);
+      const fecha = new Date(y, m-1, d);
+      const dow = fecha.getDay();
+      return `<span style="display:inline-block;background:var(--terracotta);color:white;padding:2px 8px;border-radius:12px;font-size:11px;margin:2px;">${MAP_DIA_NOMBRE[dow] || ''} ${d}/${m}</span>`;
+    }).join('');
+    res.style.color = 'var(--charcoal)';
+  }
+}
+
+// Sincronizar checkboxes → calendario
+document.addEventListener('DOMContentLoaded', () => {});
+
+// Override calcularReemplazos to use BOTH calendar dates AND checkboxes
+const _calcularOriginal = calcularReemplazos;
+
+// ======================================================
+//  FIN CALENDARIO
+// ======================================================
+
+// ======================================================
+//  HOJA DEL DÍA
+// ======================================================
+function renderHojaDia() {
+  const cont = document.getElementById('hoja-content');
+  if (!cont) return;
+  const filtroDia = document.getElementById('hoja-dia-sel')?.value || '';
+
+  const confirmados = historial.filter(h => h.confirmadoPor);
+  const filtrados = filtroDia ? confirmados.filter(h => h.dia === filtroDia) : confirmados;
+
+  if (filtrados.length === 0) {
+    cont.innerHTML = `<div class="empty-state"><div class="empty-icon">📄</div><p>No hay reemplazos confirmados${filtroDia ? ' para ' + filtroDia : ''}.<br>Confirma reemplazos en la sección de Gestión.</p></div>`;
+    return;
+  }
+
+  const diasAgrupados = {};
+  filtrados.forEach(h => {
+    if (!diasAgrupados[h.dia]) diasAgrupados[h.dia] = [];
+    diasAgrupados[h.dia].push(h);
+  });
+
+  const ordenDias = ['Lunes','Martes','Miércoles','Jueves','Viernes'];
+  let html = '';
+
+  // Encabezado imprimible
+  html += `<div style="text-align:center;margin-bottom:20px;padding:16px;background:white;border-radius:var(--radius-sm);border:2px solid var(--gray-light);">
+    <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:900;color:var(--terracotta);">Alma & Mente</div>
+    <div style="font-size:13px;color:var(--gray-mid);margin-top:4px;">Hoja de Reemplazos${filtroDia ? ' · ' + filtroDia : ''} · Generado ${new Date().toLocaleDateString('es-CL')}</div>
+  </div>`;
+
+  ordenDias.forEach(dia => {
+    if (!diasAgrupados[dia]) return;
+    const bloques = diasAgrupados[dia].sort((a,b) => a.bloque.localeCompare(b.bloque));
+
+    html += `<div class="hoja-dia-header">📅 ${dia}</div>
+    <div class="card" style="border-radius:0 0 var(--radius-sm) var(--radius-sm);margin-bottom:4px;padding:0;">
+      <table class="hoja-tabla">
+        <thead><tr>
+          <th>Horario</th><th>Asignatura</th><th>Curso</th><th>Sede</th>
+          <th>Guía Ausente</th><th>Reemplazante</th><th>Estado</th><th>Notif.</th>
+        </tr></thead>
+        <tbody>`;
+
+    bloques.forEach(h => {
+      const fusion = h.esFusion ? `<br><span style="font-size:10px;color:var(--gold)">Fusión c/${h.fusionCurso}</span>` : '';
+      const respClass = h.respuesta === 'si' ? 'resp-si' : h.respuesta === 'no' ? 'resp-no' : '';
+      html += `<tr class="${respClass}">
+        <td><strong>${h.bloque}</strong></td>
+        <td>${h.asignatura}</td>
+        <td>${h.curso}${fusion}</td>
+        <td><span class="badge badge-${h.sede}">${h.sede}</span></td>
+        <td style="color:var(--red);">${h.ausenteProfe}</td>
+        <td style="font-weight:600;color:var(--green);">${h.reemplazante}
+          ${h.respuesta === 'si' ? '<span style="color:var(--green);font-size:11px;"> ✅</span>' : ''}
+          ${h.respuesta === 'no' ? '<span style="color:var(--red);font-size:11px;"> ❌</span>' : ''}
+        </td>
+        <td>${h.confirmadoPor ? `Conf. ${h.confirmadoPor}` : '—'}</td>
+        <td>${h.notificado ? '✅' : '⏳'}</td>
+      </tr>`;
+    });
+
+    html += `</tbody></table></div><div style="margin-bottom:16px;"></div>`;
+  });
+
+  // Resumen pie de página
+  const totalHoras = filtrados.length;
+  const sinNotif = filtrados.filter(h => !h.notificado).length;
+  html += `<div style="background:var(--gray-pale);border-radius:var(--radius-sm);padding:12px 16px;font-size:12px;color:var(--gray-dark);display:flex;gap:20px;flex-wrap:wrap;">
+    <span>📊 Total reemplazos: <strong>${totalHoras}</strong></span>
+    <span>⏳ Sin notificar: <strong>${sinNotif}</strong></span>
+    <span>✅ Notificados: <strong>${totalHoras - sinNotif}</strong></span>
+    <span style="margin-left:auto;color:var(--gray-mid);">Alma & Mente · ${new Date().toLocaleDateString('es-CL')}</span>
+  </div>`;
+
+  cont.innerHTML = html;
+}
+
+function imprimirHoja() {
+  renderHojaDia();
+  setTimeout(() => window.print(), 300);
+}
+
+function exportarHojaCSV() {
+  const filtroDia = document.getElementById('hoja-dia-sel')?.value || '';
+  const datos = filtroDia ? historial.filter(h => h.dia === filtroDia) : historial;
+  if (datos.length === 0) { notify('Sin datos para exportar','','info'); return; }
+
+  const filas = [['Fecha','Día','Horario','Asignatura','Curso','Sede','Ausente','Reemplazante','Fusión','Confirmado por','Notificado','Respuesta']];
+  datos.forEach(h => filas.push([
+    h.fecha, h.dia, h.bloque, h.asignatura, h.curso, h.sede,
+    h.ausenteProfe, h.reemplazante,
+    h.esFusion ? `Fusión c/${h.fusionCurso}` : '',
+    h.confirmadoPor, h.notificado?'Sí':'No', h.respuesta||'Pendiente'
+  ]));
+  const csv = filas.map(r => r.map(v => `"${v}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,\uFEFF' + encodeURIComponent(csv);
+  a.download = `reemplazos_${filtroDia || 'todos'}_${new Date().toLocaleDateString('es-CL').replace(/\//g,'-')}.csv`;
+  a.click();
+  notify('CSV exportado','');
+}
+
+// ======================================================
+//  VISTA PROFESOR REEMPLAZANTE + CONFIRMACIÓN
+// ======================================================
+let vistaProfeReemplazoId = null;
+
+function abrirVistaProfe(reemplazoId) {
+  const h = historial.find(x => x.id === reemplazoId);
+  if (!h) return;
+  vistaProfeReemplazoId = reemplazoId;
+
+  document.getElementById('modal-vp-nombre').textContent = `👤 ${h.reemplazante}`;
+  document.getElementById('modal-vp-content').innerHTML = `
+    <div style="background:var(--gray-pale);border-radius:var(--radius-sm);padding:16px;margin-bottom:12px;">
+      <div style="font-size:12px;color:var(--gray-mid);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;font-weight:600;">Tu reemplazo asignado</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px;">
+        <div><span style="color:var(--gray-mid);">📅 Día</span><br><strong>${h.dia}</strong></div>
+        <div><span style="color:var(--gray-mid);">🕐 Horario</span><br><strong>${h.bloque}</strong></div>
+        <div><span style="color:var(--gray-mid);">📚 Asignatura</span><br><strong>${h.asignatura}</strong></div>
+        <div><span style="color:var(--gray-mid);">👥 Curso</span><br><strong>${h.curso}</strong></div>
+        <div><span style="color:var(--gray-mid);">📍 Sede</span><br><strong style="text-transform:capitalize">${h.sede}</strong></div>
+        <div><span style="color:var(--gray-mid);">👤 Reemplaza a</span><br><strong>${h.ausenteProfe}</strong></div>
+      </div>
+      ${h.esFusion ? `<div style="margin-top:10px;padding:8px 10px;background:var(--gold-light);border-radius:6px;font-size:12px;">💡 <strong>Fusión:</strong> El curso ${h.curso} se unirá a ${h.fusionCurso}</div>` : ''}
+    </div>
+    ${h.respuesta ? `<div style="text-align:center;padding:10px;font-size:13px;color:${h.respuesta==='si'?'var(--green)':'var(--red)'};">
+      ${h.respuesta==='si' ? '✅ Ya confirmaste que puedes' : '❌ Ya indicaste que no puedes'}
+    </div>` : ''}
+    <div style="font-size:11px;color:var(--gray-mid);text-align:center;">
+      Asignado por ${h.confirmadoPor} · ${h.fecha}
+    </div>
+  `;
+  document.getElementById('modal-vista-profe').classList.add('open');
+}
+
+function respuestaProfe(resp) {
+  const h = historial.find(x => x.id === vistaProfeReemplazoId);
+  if (!h) return;
+  h.respuesta = resp;
+
+  // Actualizar también en reemplazosActuales si existe
+  const r = reemplazosActuales.find(x => x.id === vistaProfeReemplazoId);
+  if (r) r.respuesta = resp;
+
+  closeModal('modal-vista-profe');
+
+  if (resp === 'si') {
+    notify('✅ Confirmado', `${h.reemplazante} acepta el reemplazo`);
+  } else {
+    notify('❌ No disponible', `${h.reemplazante} no puede. Considera reasignar.`, 'error');
+  }
+
+  renderHistorial();
+  renderHojaDia();
+}
+
+// ======================================================
+//  BANCO DE HORAS
+// ======================================================
+function renderBancoHoras() {
+  const cont = document.getElementById('banco-content');
+  if (!cont) return;
+
+  if (historial.length === 0) {
+    cont.innerHTML = `<div class="empty-state"><div class="empty-icon">⏱️</div><p>No hay reemplazos registrados aún.</p></div>`;
+    return;
+  }
+
+  // Calcular horas por profesor
+  const banco = {};
+  TODOS_PROFESORES.forEach(p => { banco[p] = { total:0, semana:0, porMotivo:{} }; });
+
+  const hoy = new Date();
+  const lunes = new Date(hoy);
+  lunes.setDate(hoy.getDate() - ((hoy.getDay()+6)%7));
+  lunes.setHours(0,0,0,0);
+
+  historial.forEach(h => {
+    if (!banco[h.reemplazante]) banco[h.reemplazante] = { total:0, semana:0, porMotivo:{} };
+    banco[h.reemplazante].total++;
+    const [d,m,y] = h.fecha.split('/').map(Number);
+    const fecha = new Date(y,m-1,d);
+    if (fecha >= lunes) banco[h.reemplazante].semana++;
+    const motivo = h.motivoAusente || 'Sin especificar';
+    banco[h.reemplazante].porMotivo[motivo] = (banco[h.reemplazante].porMotivo[motivo]||0) + 1;
+  });
+
+  const maxTotal = Math.max(...Object.values(banco).map(b => b.total), 1);
+  const sorted = TODOS_PROFESORES.slice().sort((a,b) => banco[b].total - banco[a].total);
+
+  let html = `<table class="banco-tabla">
+    <thead><tr>
+      <th>Guía</th><th>Horas esta semana</th><th>Horas totales</th><th>Distribución</th>
+    </tr></thead><tbody>`;
+
+  sorted.forEach(p => {
+    const b = banco[p];
+    const pct = (b.total / maxTotal * 100).toFixed(0);
+    const nivel = getNivelAlerta(p);
+    const alertaColor = nivel === 'sobrecarga' ? 'var(--red)' : nivel === 'atencion' ? 'var(--gold)' : 'var(--sage)';
+    html += `<tr>
+      <td><strong>${p}</strong>${nivel ? `<span class="badge badge-${nivel==='sobrecarga'?'sobrecarga':'atencion'}" style="margin-left:6px;font-size:10px;">${nivel==='sobrecarga'?'🔴':'🟡'}</span>` : ''}</td>
+      <td style="color:${alertaColor};font-weight:700;">${b.semana} h</td>
+      <td>${b.total} h</td>
+      <td style="min-width:120px;">
+        <div style="background:var(--gray-pale);border-radius:4px;height:8px;overflow:hidden;">
+          <div class="banco-bar" style="width:${pct}%;background:${nivel==='sobrecarga'?'var(--red)':nivel==='atencion'?'var(--gold)':'linear-gradient(90deg,var(--terracotta),var(--gold))'}"></div>
+        </div>
+        <div style="font-size:10px;color:var(--gray-mid);margin-top:2px;">${b.total} de ${maxTotal} máx.</div>
+      </td>
+    </tr>`;
+  });
+
+  html += `</tbody></table>
+  <div style="margin-top:16px;padding:12px 16px;background:var(--gray-pale);border-radius:var(--radius-sm);font-size:12px;color:var(--gray-mid);">
+    💡 Cada bloque de reemplazo equivale a 1 hora pedagógica de 45–60 min.
+  </div>`;
+  cont.innerHTML = html;
+}
+
+function exportarBanco() {
+  const filas = [['Guía','Horas esta semana','Horas totales','Nivel de alerta']];
+  TODOS_PROFESORES.forEach(p => {
+    const sem = getReemplazosEstaSemana(p);
+    const tot = profesoresData[p].totalReemplazos;
+    const nivel = getNivelAlerta(p) || 'Normal';
+    filas.push([p, sem, tot, nivel]);
+  });
+  const csv = filas.map(r => r.map(v => `"${v}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,\uFEFF' + encodeURIComponent(csv);
+  a.download = `banco_horas_${new Date().toLocaleDateString('es-CL').replace(/\//g,'-')}.csv`;
+  a.click();
+  notify('Banco de horas exportado','');
+}
+
+// ======================================================
+//  CALENDARIO ANUAL DE AUSENCIAS
+// ======================================================
+const MESES_NOMBRES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+function poblarSelectProfe() {
+  const sel = document.getElementById('cal-anual-profe');
+  if (!sel || sel.options.length > 1) return;
+  TODOS_PROFESORES.forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p; opt.textContent = p;
+    sel.appendChild(opt);
+  });
+}
+
+function getColorMotivo(motivo) {
+  if (!motivo) return 'ausente-otro';
+  const m = motivo.toLowerCase();
+  if (m.includes('médica') || m.includes('licencia')) return 'ausente-licencia';
+  if (m.includes('permiso') || m.includes('libre') || m.includes('personal')) return 'ausente-permiso';
+  if (m.includes('capacitación') || m.includes('capacitacion')) return 'ausente-capacitacion';
+  return 'ausente-otro';
+}
+
+function renderCalendarioAnual() {
+  const cont = document.getElementById('calendario-anual-content');
+  if (!cont) return;
+  const anio = parseInt(document.getElementById('cal-anual-año')?.value || 2026);
+  const filtroProfSel = document.getElementById('cal-anual-profe')?.value || '';
+
+  // Construir mapa de días ausentes: {YYYY-MM-DD: [{nombre, motivo}]}
+  const mapaAusencias = {};
+  ausentesSeleccionados.forEach(a => {
+    if (filtroProfSel && a.nombre !== filtroProfSel) return;
+    if (!a.desde) return;
+    const ini = new Date(a.desde);
+    const fin = a.hasta ? new Date(a.hasta) : new Date(a.desde);
+    for (let d = new Date(ini); d <= fin; d.setDate(d.getDate()+1)) {
+      if (d.getDay()===0||d.getDay()===6) continue;
+      const key = d.toISOString().split('T')[0];
+      if (!mapaAusencias[key]) mapaAusencias[key] = [];
+      mapaAusencias[key].push({ nombre: a.nombre, motivo: a.motivo });
+    }
+  });
+
+  // También incluir ausentes del historial
+  historial.forEach(h => {
+    if (filtroProfSel && h.ausenteProfe !== filtroProfSel) return;
+    const fecha = `${anio}-${String(new Date().getMonth()+1).padStart(2,'0')}-01`; // fallback
+    // Intentar parsear la fecha del historial
+    if (h.fecha) {
+      const parts = h.fecha.split('/');
+      if (parts.length === 3) {
+        const key = `${parts[2]}-${parts[1].padStart(2,'0')}-${parts[0].padStart(2,'0')}`;
+        if (key.startsWith(String(anio))) {
+          if (!mapaAusencias[key]) mapaAusencias[key] = [];
+          if (!mapaAusencias[key].find(x => x.nombre === h.ausenteProfe)) {
+            mapaAusencias[key].push({ nombre: h.ausenteProfe, motivo: h.ausenteMotivo || 'Sin especificar' });
+          }
+        }
+      }
+    }
+  });
+
+  let html = `<div class="cal-anual-grid">`;
+
+  for (let mes = 0; mes < 12; mes++) {
+    const primerDia = new Date(anio, mes, 1).getDay();
+    const diasEnMes = new Date(anio, mes+1, 0).getDate();
+    const offset = (primerDia + 6) % 7; // lunes primero
+
+    html += `<div class="cal-anual-mes">
+      <div class="cal-anual-mes-header">${MESES_NOMBRES[mes]} ${anio}</div>
+      <div class="cal-anual-dias">`;
+
+    // Días de semana header
+    ['L','M','X','J','V','S','D'].forEach(d => {
+      html += `<div style="text-align:center;font-size:9px;font-weight:700;color:var(--gray-mid);padding:3px 0;">${d}</div>`;
+    });
+
+    // Celdas vacías
+    for (let i=0; i<offset; i++) html += `<div class="cal-anual-dia vacio"></div>`;
+
+    for (let d=1; d<=diasEnMes; d++) {
+      const fecha = new Date(anio, mes, d);
+      const dow = fecha.getDay();
+      const key = `${anio}-${String(mes+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const ausencias = mapaAusencias[key] || [];
+      const esFinSemana = dow===0||dow===6;
+
+      if (esFinSemana) {
+        html += `<div class="cal-anual-dia finde">${d}</div>`;
+      } else if (ausencias.length > 0) {
+        const colorClass = getColorMotivo(ausencias[0].motivo);
+        const tooltipText = ausencias.map(a => `${a.nombre} (${a.motivo})`).join(', ');
+        html += `<div class="cal-anual-dia ${colorClass}" title="${tooltipText}" style="position:relative;">
+          ${ausencias.length > 1 ? `<span style="position:absolute;top:-1px;right:-1px;background:white;color:var(--red);font-size:8px;font-weight:700;border-radius:50%;width:10px;height:10px;display:flex;align-items:center;justify-content:center;">${ausencias.length}</span>` : ''}
+          ${d}
+        </div>`;
+      } else {
+        html += `<div class="cal-anual-dia" style="color:var(--charcoal);font-size:10px;">${d}</div>`;
+      }
+    }
+
+    html += `</div></div>`;
+  }
+
+  html += `</div>`;
+
+  // Resumen de ausencias del año
+  const totalDiasAusencia = Object.keys(mapaAusencias).filter(k => k.startsWith(String(anio))).length;
+  html += `<div style="margin-top:16px;padding:12px 16px;background:var(--gray-pale);border-radius:var(--radius-sm);font-size:12px;color:var(--gray-mid);">
+    📊 ${filtroProfSel ? filtroProfSel + ': ' : 'Total: '} <strong>${totalDiasAusencia} días de ausencia</strong> registrados en ${anio}
+    ${Object.keys(mapaAusencias).length === 0 ? ' — Agrega ausentes en la sección de Reemplazos para verlas aquí.' : ''}
+  </div>`;
+
+  cont.innerHTML = html;
+}
+
+// Agregar botón "Ver mi reemplazo" en historial
+function abrirVistaProfePorHistorial(id) {
+  abrirVistaProfe(id);
+}
+
+// ======================================================
+//  FIN MÓDULOS NUEVOS
+// ======================================================
+
+// Cerrar modal al hacer clic fuera
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+</script>
+</body>
+</html>
